@@ -57,7 +57,8 @@
     "generate:audio": ".tts/venv/bin/python audio-tools/generate_audio.py && .tts2/venv-qwen/bin/python audio-tools/generate_speech_qwen.py",
     "generate:brand": "node scripts/generate-brand-assets.mjs",
     "check:speech": ".tts2/venv-chatterbox/bin/python audio-tools/check_speech.py",
-    "apply:art": "node scripts/apply-storybook-art.mjs"
+    "apply:art": "node scripts/apply-storybook-art.mjs",
+    "generate:art": ".art-gen/bin/python scripts/generate_art.py .cache/art-candidates"
   },
   "private": true,
   "jest": {

@@ -4,13 +4,18 @@ This folder holds the app's generated storybook art. A picture saved here replac
 
 ## How to add art
 
-1. Generate a picture with the prompts below.
-2. Remove the background, so the PNG is transparent around the subject.
-3. Save it here as a PNG named after the picture it replaces, in lowercase with dashes for spaces: `apple.png`, `teddy-bear.png`, `blue-diamond.png`. The names come from `src/content/pictures.json`.
-4. Run `npm run apply:art`.
-5. Reload the app.
+1. Generate a picture on a plain white background with the prompts below.
+2. Save it here as a PNG or JPEG named after the picture it replaces, in lowercase with dashes for spaces: `apple.png`, `teddy-bear.png`, `blue-diamond.png`. The names come from `src/content/pictures.json`.
+3. Run `npm run apply:art`.
+4. Reload the app.
 
-Any size works. The script shrinks pictures to 256px and extra art to 512px. A file whose name is not a picture, such as `fox-wave.png`, becomes extra art that the app can use by name.
+You don't need to remove the background yourself. The script cuts the white background away (`scripts/cutout.py`), trims the margin and centres the subject in a square. Any size works: pictures end up at 256px and extra art at 512px. A file whose name is not a picture, such as `fox-wave.png`, becomes extra art that the app can use by name.
+
+## Generating on this Mac
+
+`npm run generate:art` makes two candidates of every picture in `subjects.json` with the open FLUX.1-schnell model (Apache 2.0, commercial use allowed) and writes them to `.cache/art-candidates/`, with a contact sheet `sheet.png`. Add a name to make just that picture: `npm run generate:art -- fox-wave basket`. Copy the candidate you like here as `<name>.png`, then run `npm run apply:art`.
+
+Setup, once: `python3.12 -m venv .art-gen && .art-gen/bin/pip install mflux`, accept the model's terms at huggingface.co/black-forest-labs/FLUX.1-schnell, and run `.art-gen/bin/hf auth login`.
 
 ## The style
 

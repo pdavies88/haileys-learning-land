@@ -1,0 +1,619 @@
+{
+  "_comment": "What each picture shows, for scripts/generate_art.py. Keys are picture names (as in src/content/pictures.json, dashes for spaces) or extra art like fox poses. 'creature' adds a kind face; 'fox' uses the fox character sheet.",
+  "fox-wave": {
+    "kind": "fox",
+    "subject": "waving one paw hello, sitting"
+  },
+  "fox-cheer": {
+    "kind": "fox",
+    "subject": "jumping with both paws up in the air, cheering happily"
+  },
+  "fox-point": {
+    "kind": "fox",
+    "subject": "standing and pointing to the right with one paw"
+  },
+  "fox-sleep": {
+    "kind": "fox",
+    "subject": "curled up asleep with eyes closed, tail wrapped around"
+  },
+  "basket": {
+    "subject": "a woven picnic basket with a handle"
+  },
+  "ladybug": {
+    "kind": "creature",
+    "subject": "a red ladybug with black spots"
+  },
+  "frog": {
+    "kind": "creature",
+    "subject": "a small green frog sitting"
+  },
+  "stoplight": {
+    "subject": "a single upright traffic light on a short post, with one red, one yellow and one green round light stacked vertically"
+  },
+  "snail": {
+    "kind": "creature",
+    "subject": "a snail with a swirly brown shell"
+  },
+  "butterfly": {
+    "kind": "creature",
+    "subject": "a butterfly with orange and blue wings, seen from above"
+  },
+  "magnifier": {
+    "subject": "a magnifying glass with a wooden handle"
+  },
+  "lion": {
+    "kind": "creature",
+    "subject": "a lion's head with a big fluffy mane"
+  },
+  "strawberry": {
+    "subject": "a ripe red strawberry with green leaves"
+  },
+  "chef": {
+    "kind": "creature",
+    "subject": "a cheerful little child chef wearing a white chef's hat, from the chest up"
+  },
+  "puzzle": {
+    "subject": "a single green jigsaw puzzle piece"
+  },
+  "cat": {
+    "kind": "creature",
+    "subject": "a ginger cat's face"
+  },
+  "blue-diamond": {
+    "subject": "a simple blue diamond shape"
+  },
+  "footprints": {
+    "subject": "two small bare footprints side by side"
+  },
+  "balloon": {
+    "subject": "a big round glossy red balloon on a curly string, bold saturated colour, clear dark outline"
+  },
+  "paint": {
+    "subject": "an artist's wooden paint palette with blobs of colour"
+  },
+  "book": {
+    "subject": "an open storybook lying flat, with a small colourful picture on each page"
+  },
+  "books": {
+    "subject": "a small stack of three closed books"
+  },
+  "abacus": {
+    "subject": "a wooden counting abacus with colourful beads"
+  },
+  "piano": {
+    "subject": "a small toy piano"
+  },
+  "bubbles": {
+    "subject": "three soap bubbles with a rainbow shimmer and clear brown outlines"
+  },
+  "alligator": {
+    "subject": "a friendly green alligator",
+    "kind": "creature"
+  },
+  "ant": {
+    "subject": "an ant",
+    "kind": "creature"
+  },
+  "apple": {
+    "subject": "a red apple"
+  },
+  "ball": {
+    "subject": "a colourful bouncy ball"
+  },
+  "banana": {
+    "subject": "a banana"
+  },
+  "bear": {
+    "subject": "a bear",
+    "kind": "creature"
+  },
+  "bee": {
+    "subject": "a honeybee",
+    "kind": "creature"
+  },
+  "bone": {
+    "subject": "a dog bone"
+  },
+  "cake": {
+    "subject": "a birthday cake with candles"
+  },
+  "car": {
+    "subject": "a little red car"
+  },
+  "carrot": {
+    "subject": "a carrot"
+  },
+  "castle": {
+    "subject": "a castle"
+  },
+  "cheese": {
+    "subject": "a wedge of cheese"
+  },
+  "cherries": {
+    "subject": "cherries"
+  },
+  "cookie": {
+    "subject": "a cookie"
+  },
+  "cow": {
+    "subject": "a cow's face",
+    "kind": "creature"
+  },
+  "crown": {
+    "subject": "a golden royal crown with red and blue jewels, bold warm gold colour"
+  },
+  "cupcake": {
+    "subject": "a cupcake"
+  },
+  "dinosaur": {
+    "subject": "a friendly long-necked dinosaur",
+    "kind": "creature"
+  },
+  "dog": {
+    "subject": "a dog's face",
+    "kind": "creature"
+  },
+  "dragon": {
+    "subject": "a friendly little green dragon",
+    "kind": "creature"
+  },
+  "drum": {
+    "subject": "a toy drum with red sides, a cream drum skin on top and two wooden drumsticks crossed on it"
+  },
+  "duck": {
+    "subject": "a duck",
+    "kind": "creature"
+  },
+  "egg": {
+    "subject": "an egg"
+  },
+  "elephant": {
+    "subject": "an elephant",
+    "kind": "creature"
+  },
+  "fairy": {
+    "subject": "a small friendly fairy girl with wings",
+    "kind": "creature"
+  },
+  "fish": {
+    "subject": "a fish",
+    "kind": "creature"
+  },
+  "flower": {
+    "subject": "a red tulip"
+  },
+  "fox": {
+    "kind": "fox",
+    "subject": "sitting and smiling"
+  },
+  "gem": {
+    "subject": "a sparkling blue gem"
+  },
+  "gift": {
+    "subject": "a wrapped gift box with a bow"
+  },
+  "goat": {
+    "subject": "a goat",
+    "kind": "creature"
+  },
+  "grapes": {
+    "subject": "grapes"
+  },
+  "hat": {
+    "subject": "a black top hat"
+  },
+  "heart": {
+    "subject": "a red heart"
+  },
+  "hedgehog": {
+    "subject": "a hedgehog",
+    "kind": "creature"
+  },
+  "horse": {
+    "subject": "a horse's face",
+    "kind": "creature"
+  },
+  "house": {
+    "subject": "a small cosy house with a red roof"
+  },
+  "ice-cream": {
+    "subject": "an ice cream cone"
+  },
+  "jellyfish": {
+    "subject": "a jellyfish",
+    "kind": "creature"
+  },
+  "juice": {
+    "subject": "a juice box with a straw"
+  },
+  "key": {
+    "subject": "a golden key"
+  },
+  "kite": {
+    "subject": "a kite"
+  },
+  "koala": {
+    "subject": "a koala",
+    "kind": "creature"
+  },
+  "leaf": {
+    "subject": "a green leaf"
+  },
+  "lemon": {
+    "subject": "a lemon"
+  },
+  "monkey": {
+    "subject": "a monkey's face",
+    "kind": "creature"
+  },
+  "moon": {
+    "subject": "a crescent moon"
+  },
+  "mouse": {
+    "subject": "a mouse's face",
+    "kind": "creature"
+  },
+  "nest": {
+    "subject": "a bird nest with eggs"
+  },
+  "octopus": {
+    "subject": "an octopus",
+    "kind": "creature"
+  },
+  "orange": {
+    "subject": "an orange fruit with a leaf"
+  },
+  "otter": {
+    "subject": "an otter",
+    "kind": "creature"
+  },
+  "owl": {
+    "subject": "an owl",
+    "kind": "creature"
+  },
+  "panda": {
+    "subject": "a panda",
+    "kind": "creature"
+  },
+  "peach": {
+    "subject": "a peach"
+  },
+  "penguin": {
+    "subject": "a penguin",
+    "kind": "creature"
+  },
+  "pig": {
+    "subject": "a pig's face",
+    "kind": "creature"
+  },
+  "pizza": {
+    "subject": "a pizza"
+  },
+  "princess": {
+    "subject": "a little princess with a small crown, from the chest up",
+    "kind": "creature"
+  },
+  "queen": {
+    "subject": "a smiling queen wearing a golden crown and a red cape, from the chest up",
+    "kind": "creature"
+  },
+  "rabbit": {
+    "subject": "a rabbit's face",
+    "kind": "creature"
+  },
+  "rainbow": {
+    "subject": "a rainbow"
+  },
+  "ribbon": {
+    "subject": "a pink satin ribbon tied in a loop with two tails"
+  },
+  "rocket": {
+    "subject": "a rocket"
+  },
+  "rose": {
+    "subject": "a rose"
+  },
+  "sparkles": {
+    "subject": "three bold golden four-pointed sparkle stars of different sizes, bright warm yellow"
+  },
+  "squirrel": {
+    "subject": "a squirrel holding an acorn",
+    "kind": "creature"
+  },
+  "nut": {
+    "subject": "a brown acorn"
+  },
+  "star": {
+    "subject": "a golden star"
+  },
+  "sun": {
+    "subject": "a bright yellow sun"
+  },
+  "sunflower": {
+    "subject": "a sunflower"
+  },
+  "teddy-bear": {
+    "subject": "a teddy bear"
+  },
+  "tiger": {
+    "subject": "a tiger's face",
+    "kind": "creature"
+  },
+  "tree": {
+    "subject": "a round leafy green tree"
+  },
+  "turtle": {
+    "subject": "a turtle",
+    "kind": "creature"
+  },
+  "umbrella": {
+    "subject": "an umbrella"
+  },
+  "unicorn": {
+    "subject": "an unicorn",
+    "kind": "creature"
+  },
+  "van": {
+    "subject": "a small blue van"
+  },
+  "violin": {
+    "subject": "a violin"
+  },
+  "volcano": {
+    "subject": "a volcano"
+  },
+  "wand": {
+    "subject": "a magic wand"
+  },
+  "watermelon": {
+    "subject": "a watermelon"
+  },
+  "whale": {
+    "subject": "a blue whale spouting water",
+    "kind": "creature"
+  },
+  "worm": {
+    "subject": "a friendly pink worm",
+    "kind": "creature"
+  },
+  "yo-yo": {
+    "subject": "a red yo-yo seen from the side, hanging from a string"
+  },
+  "zebra": {
+    "subject": "a zebra",
+    "kind": "creature"
+  },
+  "bow": {
+    "subject": "a red ribbon bow"
+  },
+  "glasses": {
+    "subject": "a pair of sunglasses"
+  },
+  "lollipop": {
+    "subject": "a lollipop"
+  },
+  "mushroom": {
+    "subject": "a mushroom"
+  },
+  "shell": {
+    "subject": "a spiral seashell"
+  },
+  "cloud": {
+    "subject": "a cloud"
+  },
+  "snowflake": {
+    "subject": "a snowflake"
+  },
+  "cherry-blossom": {
+    "subject": "a cherry blossom"
+  },
+  "four-leaf-clover": {
+    "subject": "a four leaf clover"
+  },
+  "music": {
+    "subject": "two musical notes"
+  },
+  "puppy": {
+    "subject": "a puppy's face",
+    "kind": "creature"
+  },
+  "kitten": {
+    "subject": "a kitten's face",
+    "kind": "creature"
+  },
+  "dolphin": {
+    "subject": "a dolphin",
+    "kind": "creature"
+  },
+  "seal": {
+    "subject": "a seal",
+    "kind": "creature"
+  },
+  "chick": {
+    "subject": "a baby chick",
+    "kind": "creature"
+  },
+  "bunny": {
+    "subject": "a bunny's face",
+    "kind": "creature"
+  },
+  "speaker": {
+    "subject": "a speaker with sound waves coming out of it"
+  },
+  "trash": {
+    "subject": "a small waste bin"
+  },
+  "pencil": {
+    "subject": "a pencil"
+  },
+  "crayon": {
+    "subject": "a crayon"
+  },
+  "brush": {
+    "subject": "a paintbrush"
+  },
+  "paper": {
+    "subject": "a cream sheet of paper with a folded corner and a soft brown outline"
+  },
+  "lock": {
+    "subject": "a padlock"
+  },
+  "tomato": {
+    "subject": "a tomato"
+  },
+  "blueberries": {
+    "subject": "a small heap of five round blueberries"
+  },
+  "green-apple": {
+    "subject": "a green apple"
+  },
+  "pear": {
+    "subject": "a pear"
+  },
+  "kiwi": {
+    "subject": "a kiwi fruit"
+  },
+  "salad": {
+    "subject": "a bowl of green salad"
+  },
+  "smoothie": {
+    "subject": "a cup with a lid and a straw"
+  },
+  "pancakes": {
+    "subject": "pancakes"
+  },
+  "bowl": {
+    "subject": "a bowl with a spoon"
+  },
+  "point-up": {
+    "subject": "a child's hand with only the index finger raised, pointing straight up, other fingers curled into the palm, seen from the front"
+  },
+  "again": {
+    "subject": "two thick curved orange arrows forming a circle, each arrow chasing the other, like a recycle or repeat sign"
+  },
+  "robot": {
+    "subject": "a friendly little robot",
+    "kind": "creature"
+  },
+  "bell": {
+    "subject": "a bell"
+  },
+  "guitar": {
+    "subject": "a guitar"
+  },
+  "maracas": {
+    "subject": "maracas"
+  },
+  "clap": {
+    "subject": "two hands clapping"
+  },
+  "check": {
+    "subject": "a green tick mark in a rounded square"
+  },
+  "plate": {
+    "subject": "a plate with a fork and knife"
+  },
+  "mermaid": {
+    "subject": "a friendly little mermaid",
+    "kind": "creature"
+  },
+  "snowman": {
+    "subject": "a snowman with a scarf"
+  },
+  "crab": {
+    "subject": "a crab"
+  },
+  "sun-with-face": {
+    "subject": "a smiling sun with a face",
+    "kind": "creature"
+  },
+  "whale2": {
+    "subject": "a blue whale",
+    "kind": "creature"
+  },
+  "rabbit2": {
+    "subject": "a rabbit, full body",
+    "kind": "creature"
+  },
+  "dog2": {
+    "subject": "a dog, full body",
+    "kind": "creature"
+  },
+  "cat2": {
+    "subject": "a cat, full body",
+    "kind": "creature"
+  },
+  "duck2": {
+    "subject": "a duck, full body",
+    "kind": "creature"
+  },
+  "turtle2": {
+    "subject": "a turtle, full body",
+    "kind": "creature"
+  },
+  "dragon2": {
+    "subject": "a friendly green dragon's face",
+    "kind": "creature"
+  },
+  "bus": {
+    "subject": "a yellow school bus"
+  },
+  "bed": {
+    "subject": "a bed"
+  },
+  "web": {
+    "subject": "a spider web"
+  },
+  "map": {
+    "subject": "a folded world map"
+  },
+  "bat": {
+    "subject": "a friendly little bat",
+    "kind": "creature"
+  },
+  "log": {
+    "subject": "a wooden log"
+  },
+  "ship": {
+    "subject": "a ship"
+  },
+  "socks": {
+    "subject": "socks"
+  },
+  "milk": {
+    "subject": "a glass of milk"
+  },
+  "corn": {
+    "subject": "an ear of corn"
+  },
+  "bird": {
+    "subject": "a bird",
+    "kind": "creature"
+  },
+  "spoon": {
+    "subject": "a spoon"
+  },
+  "snake": {
+    "subject": "a friendly green snake",
+    "kind": "creature"
+  },
+  "chair": {
+    "subject": "a chair"
+  },
+  "boat": {
+    "subject": "a sailboat"
+  },
+  "ring": {
+    "subject": "a gold ring with a gem"
+  },
+  "sheep": {
+    "subject": "a fluffy white sheep",
+    "kind": "creature"
+  },
+  "mirror": {
+    "subject": "an oval hand mirror with a wooden handle and a light blue shiny glass"
+  },
+  "frame": {
+    "subject": "a framed picture of a sunny hill"
+  }
+}

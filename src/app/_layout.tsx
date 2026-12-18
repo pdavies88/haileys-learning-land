@@ -9,6 +9,8 @@ import { Colors } from '@/constants/theme';
 import { setUpAudio } from '@/lib/audio';
 
 SplashScreen.preventAutoHideAsync();
+// The logo fades into the app instead of cutting away.
+SplashScreen.setOptions({ duration: 500, fade: true });
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });

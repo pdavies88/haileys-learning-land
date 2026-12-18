@@ -51,3 +51,6 @@ example
 
 # Python venv for audio-tools/coloring.py
 .art-venv
+
+# Image model venv (FLUX via mflux) for generating storybook art
+.art-gen

@@ -1,0 +1,21 @@
+Background music (assets/audio/music/)
+
+All three recordings are public domain or CC0, so no licence conditions apply. They were
+downloaded from Wikimedia Commons, converted to mono AAC, trimmed and given soft fades.
+
+kinderszenen-01.m4a
+  Robert Schumann, Kinderszenen Op. 15 No. 1, "Of Foreign Lands and Peoples". Recording by Musopen.
+  "This work has been released into the public domain by its author, Musopen. This applies worldwide."
+  https://commons.wikimedia.org/wiki/File:Robert_Schumann_-_scenes_from_childhood,_op._15_-_i._of_foreign_lands_and_peoples.ogg
+
+kinderszenen-07.m4a
+  Robert Schumann, Kinderszenen Op. 15 No. 7, "Traumerei". Recording by Musopen.
+  "This work has been released into the public domain by its author, Musopen. This applies worldwide."
+  https://commons.wikimedia.org/wiki/File:Robert_Schumann_-_scenes_from_childhood,_op._15_-_vii._dreaming.ogg
+
+goldberg-aria.m4a
+  J. S. Bach, Goldberg Variations BWV 988, Aria. Performed by Kimiko Ishizaka (Open Goldberg Variations).
+  "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication."
+  https://commons.wikimedia.org/wiki/File:Kimiko_Ishizaka_-_01_-_Aria.ogg
+
+Musopen asks for, but does not require, a credit; the app credits both sources on its grown-ups screen.

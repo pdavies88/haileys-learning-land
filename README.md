@@ -6,7 +6,7 @@ A free learning app for young children, with twenty games, built with Expo (SDK 
 
 Home is today's path, built for children aged 4 to 7 with ADHD. The fox shows three or four short games in the same order every day: a warm-up, one or two learning games, then breathing. Each step takes about three minutes and ends on its own (`src/lib/path-plan.ts` sets when). A row of pictures at the top of each game shows this step and the next. Finishing the path gives a surprise sticker for the sticker book, which only grows: a missed day takes nothing away. After the path, "All games" opens the full list. Grown-ups choose three or four games and whether the full list opens before the path. Progress is kept on the device with `expo-sqlite/kv-store` (`src/lib/path.ts`).
 
-On first launch the fox welcomes her out loud, then a grown-up types her name (shown on the path as "Hi, Hailey!") and picks the path length. A soft lullaby (`assets/audio/music/meadow.m4a`, composed in `audio-tools/make_music.py`) plays quietly on the menu screens, dips while the narrator talks, and stops inside games; grown-ups can turn it off.
+On first launch the fox welcomes her out loud, then a grown-up types her name (shown on the path as "Hi, Hailey!") and picks the path length. Calm public domain piano recordings (Schumann's Kinderszenen and Bach's Goldberg Aria, in `assets/audio/music/`) play quietly at one steady volume on the menu screens and stop inside games; grown-ups can turn them off.
 
 Generated storybook art goes in `assets/storybook/` (see its README for the style guide and prompts) and replaces the matching pictures with `npm run apply:art`.
 

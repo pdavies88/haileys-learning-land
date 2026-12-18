@@ -11,15 +11,18 @@ import { NUMBER_WORDS, say } from '@/content/learning';
 import STORIES from '@/content/stories.json';
 import { speak } from '@/lib/audio';
 import { setSettings, usePath } from '@/lib/path';
+import { dayNumber } from '@/lib/path-plan';
+import { Pic } from '@/components/pic';
 import { randomInt, shuffle } from '@/lib/random';
 
 const SITE = 'https://pdavies88.github.io/haileys-learning-land';
 
 const CREDITS = [
-  { what: 'Pictures', who: 'Fluent Emoji by Microsoft, MIT License.' },
+  { what: 'Pictures', who: 'Hand-drawn style art generated with FLUX.1 [schnell] by Black Forest Labs, Apache License 2.0. Some pictures: Fluent Emoji by Microsoft, MIT License.' },
   { what: 'Coloring pages', who: 'Traced from Noto Emoji by Google, Apache License 2.0.' },
   { what: 'Sound effects and jingles', who: 'Kenney (kenney.nl), Creative Commons CC0.' },
-  { what: 'Voice', who: 'Generated with the open-source Qwen3-TTS model by Alibaba Cloud, Apache License 2.0. Letter sounds: Kokoro, Apache License 2.0.' },
+  { what: 'Music', who: 'Schumann, Kinderszenen, recorded by Musopen (public domain). Bach, Goldberg Aria, played by Kimiko Ishizaka (CC0).' },
+  { what: 'Voice', who: 'Generated with the open-source Qwen3-TTS model by Alibaba Cloud, Apache License 2.0.' },
   { what: 'Font', who: 'Fredoka by Milena Brandão, SIL Open Font License.' },
   { what: 'Sight words', who: 'The Dolch word list.' },
 ];
@@ -40,7 +43,11 @@ export default function GrownUps() {
   const [gate, setGate] = useState(newGate);
   const [entered, setEntered] = useState<number[]>([]);
   const [open, setOpen] = useState(false);
-  const { settings } = usePath();
+  const { settings, stickers } = usePath();
+  // The last seven days, oldest first, and which of them had a finished path.
+  const today = dayNumber();
+  const finished = new Set(stickers.map((s) => s.day));
+  const week = Array.from({ length: 7 }, (_, i) => today - 6 + i);
 
   const press = (digit: number) => {
     const next = [...entered, digit];
@@ -89,6 +96,32 @@ export default function GrownUps() {
         </View>
       ) : (
         <>
+          <View style={styles.card}>
+            <Txt size={20} weight="heavy">
+              This week
+            </Txt>
+            <View style={styles.week}>
+              {week.map((day) => {
+                const date = new Date(day * 86_400_000);
+                const label = ['S', 'M', 'T', 'W', 'T', 'F', 'S'][date.getUTCDay()];
+                return (
+                  <View key={day} style={styles.day}>
+                    <View style={[styles.dayDot, finished.has(day) && styles.dayDone, day === today && styles.dayToday]}>
+                      {finished.has(day) ? <Pic name="check" size={22} /> : null}
+                    </View>
+                    <Txt size={14} weight="bold" color={Colors.textSoft}>
+                      {label}
+                    </Txt>
+                  </View>
+                );
+              })}
+            </View>
+            <Txt size={15} weight="regular" color={Colors.textSoft}>
+              {finished.size === 0
+                ? 'No paths finished yet. Each finished path adds a sticker to the sticker book.'
+                : `${week.filter((d) => finished.has(d)).length} of the last 7 days finished · ${stickers.length} sticker${stickers.length === 1 ? '' : 's'} in all`}
+            </Txt>
+          </View>
           <View style={styles.card}>
             <Txt size={20} weight="heavy">
               Daily path
@@ -240,6 +273,11 @@ const styles = StyleSheet.create({
   key: { width: 80, height: 72, borderRadius: 20, backgroundColor: Colors.sky, alignItems: 'center', justifyContent: 'center' },
   link: { paddingVertical: Spacing.sm },
   input: { height: 52, borderRadius: 14, paddingHorizontal: Spacing.md, fontSize: 18, fontFamily: Fonts.bold, color: Colors.text, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: Colors.edge },
+  week: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 420 },
+  day: { alignItems: 'center', gap: 4 },
+  dayDot: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.brandSoft },
+  dayDone: { backgroundColor: '#E3F6E8' },
+  dayToday: { borderWidth: 2.5, borderColor: Colors.ink },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   choice: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: 999, backgroundColor: Colors.brandSoft },
   choiceOn: { backgroundColor: Colors.brand },

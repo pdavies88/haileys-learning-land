@@ -79,8 +79,6 @@ function setTalking(next: boolean) {
   if (talking === next) return;
   talking = next;
   talkListeners.forEach((listener) => listener());
-  // The melody steps back while the narrator talks, so every word stays clear.
-  fadeMusic(musicTarget());
 }
 const subscribeTalking = (listener: () => void) => {
   talkListeners.add(listener);
@@ -413,55 +411,67 @@ export function pick<T>(items: readonly T[]): T {
 // Background melody
 // ---------------------------------------------------------------------------
 
-// Quiet on purpose: a soft bed under the menus, never competing with the narrator.
-const MUSIC_VOLUME = 0.22;
-const MUSIC_UNDER_VOICE = 0.07;
+// Quiet on purpose: a soft bed under the menus that never competes with the narrator. It holds one
+// steady volume: dipping it for every spoken line made it pump in and out, because lines start and
+// stop many times a minute.
+const MUSIC_VOLUME = 0.16;
+const MUSIC_FADE_MS = 700;
 let music: AudioPlayer | null = null;
-let musicOn = false;
+let musicLevel = 0;
 let musicFade: ReturnType<typeof setInterval> | null = null;
 
-const musicTarget = () => (musicOn ? (talking ? MUSIC_UNDER_VOICE : MUSIC_VOLUME) : 0);
-
-/** Moves the melody's volume to `to` over about half a second; pauses it once silent. */
+/** Moves the melody's volume to `to` over MUSIC_FADE_MS, then pauses it if `to` is silence. */
 function fadeMusic(to: number) {
-  if (!music) return;
-  if (musicFade) clearInterval(musicFade);
   const player = music;
+  if (!player) return;
+  if (musicFade) clearInterval(musicFade);
   if (to > 0 && !player.playing) player.play();
+  const from = musicLevel;
+  const started = Date.now();
   musicFade = setInterval(() => {
-    const now = player.volume;
-    const step = (to - now) * 0.25;
-    if (Math.abs(to - now) < 0.01) {
-      player.volume = to;
-      if (to === 0) player.pause();
-      if (musicFade) clearInterval(musicFade);
-      musicFade = null;
-      return;
-    }
-    player.volume = now + step;
-  }, 50);
+    const t = Math.min(1, (Date.now() - started) / MUSIC_FADE_MS);
+    musicLevel = from + (to - from) * t;
+    player.volume = musicLevel;
+    if (t < 1) return;
+    if (musicFade) clearInterval(musicFade);
+    musicFade = null;
+    if (to === 0) player.pause();
+  }, 40);
 }
 
+// Public domain piano recordings (see third-party/music-NOTICE.txt). They play one after another,
+// starting from a different one each day, so the same piece isn't heard every visit.
+const TRACKS = [
+  require('../../assets/audio/music/kinderszenen-01.m4a'),
+  require('../../assets/audio/music/kinderszenen-07.m4a'),
+  require('../../assets/audio/music/goldberg-aria.m4a'),
+];
+let track = Math.floor(Date.now() / 86_400_000) % TRACKS.length;
+
 /**
- * Plays the gentle background melody on the menu screens (the path, the sticker book, the game
+ * Plays the gentle background music on the menu screens (the path, the sticker book, the game
  * lists). Games turn it off, so nothing plays under their own sounds and instructions.
  */
 export function startMusic() {
   if (!music) {
     try {
-      music = createAudioPlayer(require('../../assets/audio/music/meadow.m4a'), { updateInterval: 1000 });
-      music.loop = true;
-      music.volume = 0;
+      const player = createAudioPlayer(TRACKS[track], { updateInterval: 1000 });
+      player.volume = 0;
+      // At the end of a piece, the next one starts.
+      player.addListener('playbackStatusUpdate', (status) => {
+        if (!status.didJustFinish) return;
+        track = (track + 1) % TRACKS.length;
+        player.replace(TRACKS[track]);
+        if (musicLevel > 0) player.play();
+      });
+      music = player;
     } catch {
       return;
     }
   }
-  musicOn = true;
-  fadeMusic(musicTarget());
+  fadeMusic(MUSIC_VOLUME);
 }
 
 export function stopMusic() {
-  musicOn = false;
   fadeMusic(0);
 }
-

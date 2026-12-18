@@ -1,5 +1,5 @@
-// Puts generated storybook art into the app. Save each picture as a PNG with a transparent
-// background in assets/storybook/, named after the picture it replaces (see the guide in
+// Puts generated storybook art into the app. Save each picture as a PNG on a plain white (or
+// transparent) background in assets/storybook/, named after the picture it replaces (see the guide in
 // assets/storybook/README.md), then run:  npm run apply:art
 //
 //   - A file named like a picture in src/content/pictures.json (apple.png, teddy-bear.png) replaces
@@ -9,7 +9,7 @@
 //
 // generate:pictures runs this at the end, so storybook art always wins over the emoji it replaces.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,17 +22,26 @@ delete pictures._comment;
 const slug = (name) => name.replace(/\s+/g, '-');
 const pictureSlugs = new Set(Object.keys(pictures).map(slug));
 
-/** Copies a PNG and shrinks it so its longest side is `size` (macOS sips keeps the transparency). */
+const python = join(root, '.art-venv', 'bin', 'python');
+
+/**
+ * Cuts the picture out of its plain background and squares it (scripts/cutout.py), then shrinks it
+ * so its longest side is `size` (macOS sips keeps the transparency).
+ */
 function fit(from, to, size) {
-  execFileSync('sips', ['-s', 'format', 'png', '-Z', String(size), from, '--out', to], { stdio: 'ignore' });
+  const square = `${to}.square.png`;
+  execFileSync(python, [join(root, 'scripts', 'cutout.py'), from, square], { stdio: 'inherit' });
+  execFileSync('sips', ['-s', 'format', 'png', '-Z', String(size), square, '--out', to], { stdio: 'ignore' });
+  unlinkSync(square);
 }
 
 mkdirSync(extraDir, { recursive: true });
-const files = existsSync(source) ? readdirSync(source).filter((f) => f.toLowerCase().endsWith('.png')) : [];
+const ART = /\.(png|jpe?g)$/i;
+const files = existsSync(source) ? readdirSync(source).filter((f) => ART.test(f)) : [];
 const replaced = [];
 const extras = [];
 for (const file of files) {
-  const name = file.slice(0, -4).toLowerCase();
+  const name = file.replace(ART, '').toLowerCase();
   if (pictureSlugs.has(name)) {
     fit(join(source, file), join(picsDir, `${name}.png`), 256);
     replaced.push(name);
