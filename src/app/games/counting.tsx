@@ -267,7 +267,7 @@ const styles = StyleSheet.create({
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.md },
   compareCard: { padding: Spacing.sm, minWidth: 140, minHeight: 140 },
   sequence: { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'center' },
-  seqCard: { width: 76, height: 86, borderRadius: Radius.md, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', ...raised('#F1D3BD', 5) },
+  seqCard: { width: 76, height: 86, borderRadius: Radius.md, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', ...raised(Colors.edge, 5) },
   seqGap: { borderWidth: 3, borderColor: Colors.orange, borderStyle: 'dashed' },
 });
 

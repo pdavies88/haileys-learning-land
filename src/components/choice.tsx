@@ -61,7 +61,7 @@ export function Choice({ onPress, children, accessibilityLabel, wiggle, glow, go
             borderColor: glow ? Colors.yellow : 'transparent',
             alignItems: 'center',
             justifyContent: 'center',
-            ...raised(glow ? '#E8B21F' : '#E4DEF5'),
+            ...raised(glow ? '#E8B21F' : Colors.edge),
           },
           style,
         ]}>

@@ -10,12 +10,14 @@ import { Txt } from '@/components/txt';
 import { Colors, MIN_TAP, Spacing, raised, shade } from '@/constants/theme';
 import { GAMES, GAME_SECTIONS, say } from '@/content/learning';
 import { speak } from '@/lib/audio';
+import { useMenuMusic } from '@/hooks/use-menu-music';
 
 /**
  * All the games of one kind, opened from a card on the front page. The speaker says the kind of
  * game again, for a child who can't read the title.
  */
 export default function Category() {
+  useMenuMusic();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();

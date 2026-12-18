@@ -339,22 +339,22 @@ export default function Letters() {
   const arrowAt = active ? Math.min(active.length - 1, showing.progress + Math.round(18 / SAMPLE)) : 0;
   const canvas = area.width > 0 && (
     <Canvas style={{ width: area.width, height: area.height }}>
-      <Line p1={vec(lineFrom, lineY(TOP))} p2={vec(lineTo, lineY(TOP))} color="#D8C8EC" strokeWidth={2} />
-      <Line p1={vec(lineFrom, lineY(MIDDLE))} p2={vec(lineTo, lineY(MIDDLE))} color="#E3D6F2" strokeWidth={2}>
+      <Line p1={vec(lineFrom, lineY(TOP))} p2={vec(lineTo, lineY(TOP))} color="#D9CBB2" strokeWidth={2} />
+      <Line p1={vec(lineFrom, lineY(MIDDLE))} p2={vec(lineTo, lineY(MIDDLE))} color="#E4D8C2" strokeWidth={2}>
         <DashPathEffect intervals={[14, 10]} />
       </Line>
-      <Line p1={vec(lineFrom, lineY(BASELINE))} p2={vec(lineTo, lineY(BASELINE))} color="#C9B3E6" strokeWidth={3} />
+      <Line p1={vec(lineFrom, lineY(BASELINE))} p2={vec(lineTo, lineY(BASELINE))} color="#C2AE8E" strokeWidth={3} />
       {shape.tail && (
-        <Line p1={vec(lineFrom, lineY(TAIL))} p2={vec(lineTo, lineY(TAIL))} color="#EEE5F8" strokeWidth={2}>
+        <Line p1={vec(lineFrom, lineY(TAIL))} p2={vec(lineTo, lineY(TAIL))} color="#EDE4D3" strokeWidth={2}>
           <DashPathEffect intervals={[6, 10]} />
         </Line>
       )}
 
       {screenStrokes.map((points, i) =>
         strokes[i].dot ? (
-          <Circle key={`road${i}`} cx={points[0].x} cy={points[0].y} r={ink * 0.9} color="#F7E3F7" />
+          <Circle key={`road${i}`} cx={points[0].x} cy={points[0].y} r={ink * 0.9} color="#F1E6D2" />
         ) : (
-          <Path key={`road${i}`} path={polyline(points)} color="#F7E3F7" style="stroke" strokeWidth={ink * 2.4} strokeCap="round" strokeJoin="round" />
+          <Path key={`road${i}`} path={polyline(points)} color="#F1E6D2" style="stroke" strokeWidth={ink * 2.4} strokeCap="round" strokeJoin="round" />
         ),
       )}
 
@@ -371,7 +371,7 @@ export default function Letters() {
       {active && !done && (
         <>
           {!strokes[showing.stroke].dot && (
-            <Path path={polyline(active)} color="#C9A2E8" style="stroke" strokeWidth={3}>
+            <Path path={polyline(active)} color="#B89A7A" style="stroke" strokeWidth={3}>
               <DashPathEffect intervals={[10, 8]} />
             </Path>
           )}
@@ -491,11 +491,11 @@ const styles = StyleSheet.create({
   stars: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4 },
   footer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   steps: { flexDirection: 'row', gap: 8, minWidth: 120, justifyContent: 'center' },
-  step: { width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(155,109,227,0.18)' },
+  step: { width: 18, height: 18, borderRadius: 9, backgroundColor: 'rgba(59,47,38,0.15)' },
   stepNow: { backgroundColor: Colors.green, transform: [{ scale: 1.2 }] },
   small: { width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', ...cardShadow },
-  pickerScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(60,30,80,0.35)', alignItems: 'center', justifyContent: 'center', padding: Spacing.md },
-  picker: { backgroundColor: '#FFF7FB', borderRadius: Radius.lg, padding: Spacing.md, width: '100%', maxWidth: 720, maxHeight: '88%', gap: Spacing.sm, ...cardShadow },
+  pickerScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(59,47,38,0.35)', alignItems: 'center', justifyContent: 'center', padding: Spacing.md },
+  picker: { backgroundColor: '#FFFDF7', borderRadius: Radius.lg, padding: Spacing.md, width: '100%', maxWidth: 720, maxHeight: '88%', gap: Spacing.sm, ...cardShadow },
   pickerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   close: { width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.white, alignItems: 'center', justifyContent: 'center', ...cardShadow },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.sm, paddingBottom: Spacing.sm },

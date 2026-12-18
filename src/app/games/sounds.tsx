@@ -166,8 +166,8 @@ export default function Sounds() {
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.lg, padding: Spacing.md },
   guide: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  letterTile: { backgroundColor: Colors.white, borderRadius: 28, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, ...raised('#F2D58A') },
-  pictureTile: { backgroundColor: Colors.white, borderRadius: 999, padding: Spacing.lg, ...raised('#F2D58A') },
+  letterTile: { backgroundColor: Colors.white, borderRadius: 28, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, ...raised(Colors.edge) },
+  pictureTile: { backgroundColor: Colors.white, borderRadius: 999, padding: Spacing.lg, ...raised(Colors.edge) },
   pictures: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.md },
 });
 

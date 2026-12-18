@@ -4,10 +4,13 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTimi
 
 import { Pic } from '@/components/pic';
 import { pause, playSfx } from '@/lib/audio';
+import { celebrated } from '@/lib/path';
 
-const CONFETTI = ['star', 'heart', 'sparkles', 'rainbow', 'star', 'flower', 'heart', 'gem', 'butterfly', 'star'];
+// Paper confetti in the storybook colours, with a few stars among it.
+const PAPER = ['#C8607A', '#E8B84A', '#4F7CA8', '#4E9A5E', '#D0842E', '#8A6A9E'];
+const STAR_EVERY = 6;
 
-function Particle({ name, angle, distance, delay }: { name: string; angle: number; distance: number; delay: number }) {
+function Particle({ index, angle, distance, delay }: { index: number; angle: number; distance: number; delay: number }) {
   const progress = useSharedValue(0);
   useEffect(() => {
     progress.value = withDelay(delay, withTiming(1, { duration: 1300, easing: Easing.out(Easing.cubic) }));
@@ -23,13 +26,17 @@ function Particle({ name, angle, distance, delay }: { name: string; angle: numbe
   }));
   return (
     <Animated.View style={[styles.particle, style]}>
-      <Pic name={name} size={44} />
+      {index % STAR_EVERY === 0 ? (
+        <Pic name="star" size={40} />
+      ) : (
+        <View style={[index % 2 ? styles.strip : styles.dot, { backgroundColor: PAPER[index % PAPER.length] }]} />
+      )}
     </Animated.View>
   );
 }
 
 /**
- * A burst of stars, hearts and sparkles with a success sound. Nothing is spoken: a child who moves
+ * A burst of paper confetti and stars with a success sound. Nothing is spoken: a child who moves
  * on quickly would otherwise hear praise for one game on the next screen. `celebrate(big)` bursts
  * at once and resolves once the burst has mostly played, so the next question doesn't land on top.
  */
@@ -39,20 +46,23 @@ export function useCelebration() {
   );
 
   const celebrate = async (big = false) => {
-    const pieces = Array.from({ length: 18 }, (_, i) => ({
-      angle: (i / 18) * Math.PI * 2 + Math.random() * 0.3,
+    const count = big ? 30 : 18;
+    const pieces = Array.from({ length: count }, (_, i) => ({
+      angle: (i / count) * Math.PI * 2 + Math.random() * 0.3,
       distance: 140 + Math.random() * 120,
       delay: Math.random() * 120,
     }));
     setBurst((previous) => ({ id: (previous?.id ?? 0) + 1, pieces }));
     playSfx(big ? 'tada' : 'sparkle');
     await pause(big ? 1400 : 800);
+    // On the daily path, this may finish the step and go back to the path.
+    celebrated(big);
   };
 
   const overlay = burst ? (
     <View key={`celebration-${burst.id}`} pointerEvents="none" style={styles.overlay}>
       {burst.pieces.map((piece, i) => (
-        <Particle key={i} name={CONFETTI[i % CONFETTI.length]} {...piece} />
+        <Particle key={i} index={i} {...piece} />
       ))}
     </View>
   ) : null;
@@ -63,4 +73,6 @@ export function useCelebration() {
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   particle: { position: 'absolute' },
+  strip: { width: 12, height: 20, borderRadius: 3 },
+  dot: { width: 14, height: 14, borderRadius: 7 },
 });

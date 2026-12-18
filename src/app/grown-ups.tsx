@@ -1,15 +1,16 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bouncy } from '@/components/bouncy';
 import { Txt } from '@/components/txt';
-import { Colors, Spacing, cardShadow } from '@/constants/theme';
+import { Colors, Fonts, Spacing, cardShadow } from '@/constants/theme';
 import { NUMBER_WORDS, say } from '@/content/learning';
 import STORIES from '@/content/stories.json';
 import { speak } from '@/lib/audio';
+import { setSettings, usePath } from '@/lib/path';
 import { randomInt, shuffle } from '@/lib/random';
 
 const SITE = 'https://pdavies88.github.io/haileys-learning-land';
@@ -39,6 +40,7 @@ export default function GrownUps() {
   const [gate, setGate] = useState(newGate);
   const [entered, setEntered] = useState<number[]>([]);
   const [open, setOpen] = useState(false);
+  const { settings } = usePath();
 
   const press = (digit: number) => {
     const next = [...entered, digit];
@@ -89,13 +91,85 @@ export default function GrownUps() {
         <>
           <View style={styles.card}>
             <Txt size={20} weight="heavy">
+              Daily path
+            </Txt>
+            <Txt size={16} weight="regular" color={Colors.textSoft}>
+              Each day the fox gives a short path of games in the same order: a warm-up, learning, then breathing.
+              Each game takes about three minutes. Finishing the path adds a sticker to the sticker book. Nothing
+              resets if a day is missed.
+            </Txt>
+            <Txt size={17} weight="bold">
+              Child&apos;s name
+            </Txt>
+            <TextInput
+              value={settings.childName}
+              onChangeText={(childName) => setSettings({ childName })}
+              placeholder="Name (optional)"
+              placeholderTextColor={Colors.textSoft}
+              autoCapitalize="words"
+              autoCorrect={false}
+              maxLength={20}
+              style={styles.input}
+              accessibilityLabel="Child's name"
+            />
+            <Txt size={17} weight="bold">
+              Games in a path
+            </Txt>
+            <View style={styles.choices}>
+              {([3, 4] as const).map((n) => (
+                <Bouncy key={n} accessibilityLabel={`${n} games`} style={[styles.choice, settings.length === n && styles.choiceOn]} onPress={() => setSettings({ length: n })}>
+                  <Txt size={18} weight="heavy" color={settings.length === n ? Colors.white : Colors.text}>
+                    {n} games
+                  </Txt>
+                </Bouncy>
+              ))}
+            </View>
+            <Txt size={17} weight="bold">
+              All games
+            </Txt>
+            <View style={styles.choices}>
+              {[
+                { value: false, label: 'After the path' },
+                { value: true, label: 'Any time' },
+              ].map((o) => (
+                <Bouncy key={o.label} accessibilityLabel={o.label} style={[styles.choice, settings.freePlayBeforePath === o.value && styles.choiceOn]} onPress={() => setSettings({ freePlayBeforePath: o.value })}>
+                  <Txt size={18} weight="heavy" color={settings.freePlayBeforePath === o.value ? Colors.white : Colors.text}>
+                    {o.label}
+                  </Txt>
+                </Bouncy>
+              ))}
+            </View>
+          </View>
+          <View style={styles.card}>
+            <Txt size={20} weight="heavy">
+              Sound
+            </Txt>
+            <Txt size={17} weight="bold">
+              Background melody
+            </Txt>
+            <View style={styles.choices}>
+              {[
+                { value: true, label: 'On' },
+                { value: false, label: 'Off' },
+              ].map((o) => (
+                <Bouncy key={o.label} accessibilityLabel={`Melody ${o.label}`} style={[styles.choice, settings.music === o.value && styles.choiceOn]} onPress={() => setSettings({ music: o.value })}>
+                  <Txt size={18} weight="heavy" color={settings.music === o.value ? Colors.white : Colors.text}>
+                    {o.label}
+                  </Txt>
+                </Bouncy>
+              ))}
+            </View>
+          </View>
+          <View style={styles.card}>
+            <Txt size={20} weight="heavy">
               About this app
             </Txt>
             <Txt size={17} weight="regular">
-              Hailey&apos;s Learning Land has fourteen learning games for young children: letter tracing, reading
-              and spelling, picture books, counting and sums, drawing, memory, letter sounds, puzzles and patterns,
-              dress-up, stories, cooking, shapes, music and a pet to care for. Every game is free and unlocked. There are no ads, no in-app purchases and no
-              accounts.
+              Hailey&apos;s Learning Land is a learning app for children aged 4 to 7, built to suit children with ADHD:
+              short games, the same routine every day, spoken instructions and calm screens. It covers letter tracing,
+              reading and spelling, letter sounds, picture books, counting and sums, shapes, memory, puzzles and
+              patterns, cooking, music, drawing, stories, and calming games. There are no ads, no in-app purchases and
+              no accounts.
             </Txt>
           </View>
           <View style={styles.card}>
@@ -103,8 +177,9 @@ export default function GrownUps() {
               Privacy
             </Txt>
             <Txt size={17} weight="regular">
-              The app works completely offline. It collects no information, saves nothing about your child, has no
-              analytics or tracking, and never connects to the internet unless you open one of the links below.
+              The app works completely offline. It keeps the daily path, the sticker book and these settings on this
+              device only. It collects no information, sends nothing anywhere, has no analytics or tracking, and never
+              connects to the internet unless you open one of the links below.
             </Txt>
             <Bouncy accessibilityLabel="Privacy policy" style={styles.link} onPress={() => WebBrowser.openBrowserAsync(`${SITE}/privacy/`)}>
               <Txt size={17} color={Colors.purpleDark}>
@@ -164,5 +239,9 @@ const styles = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.sm, marginTop: Spacing.md, maxWidth: 320 },
   key: { width: 80, height: 72, borderRadius: 20, backgroundColor: Colors.sky, alignItems: 'center', justifyContent: 'center' },
   link: { paddingVertical: Spacing.sm },
+  input: { height: 52, borderRadius: 14, paddingHorizontal: Spacing.md, fontSize: 18, fontFamily: Fonts.bold, color: Colors.text, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: Colors.edge },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  choice: { paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, borderRadius: 999, backgroundColor: Colors.brandSoft },
+  choiceOn: { backgroundColor: Colors.brand },
   credit: { gap: 2 },
 });

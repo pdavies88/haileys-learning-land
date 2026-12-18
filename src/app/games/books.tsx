@@ -217,7 +217,7 @@ export default function Books() {
 const styles = StyleSheet.create({
   shelf: { padding: Spacing.md, gap: Spacing.lg, alignItems: 'center' },
   covers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
-  book: { backgroundColor: Colors.white, borderRadius: Radius.md, overflow: 'hidden', ...raised('#A9D9D2') },
+  book: { backgroundColor: Colors.white, borderRadius: Radius.md, overflow: 'hidden', ...raised(Colors.edge) },
   bookTitle: { padding: Spacing.sm, minHeight: 52 },
   shelfCredit: { textAlign: 'center', maxWidth: 520 },
   back: { alignSelf: 'center', paddingHorizontal: Spacing.md, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.7)', marginTop: Spacing.xs },

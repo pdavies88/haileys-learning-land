@@ -12,18 +12,22 @@ export const Colors = {
   ink: '#3B2F26',
   brand: '#4F7CA8',
   brandSoft: '#EAE1CC',
-  card: '#FFFFFF',
-  line: 'rgba(42, 30, 79, 0.08)',
-  purple: '#8B5CF6',
-  purpleDark: '#5B32C8',
-  pink: '#FF5FA2',
-  yellow: '#FFC93C',
-  green: '#22C17A',
-  blue: '#3B8EF0',
-  orange: '#FF8A3D',
-  teal: '#14B8A6',
-  sky: '#DDF1FF',
-  shadow: 'rgba(60, 30, 120, 0.16)',
+  card: '#FFFDF7',
+  line: 'rgba(59, 47, 38, 0.10)',
+  /** The warm paper edge under raised cards and buttons. */
+  edge: '#E3D5BC',
+  // Accents, softened to match the storybook art. They keep their old names, so every game picks
+  // up the new palette at once.
+  purple: '#8A6A9E',
+  purpleDark: '#5A3F6E',
+  pink: '#C8607A',
+  yellow: '#E8B84A',
+  green: '#4E9A5E',
+  blue: '#4F7CA8',
+  orange: '#D0842E',
+  teal: '#3F8682',
+  sky: '#E4EDF0',
+  shadow: 'rgba(59, 47, 38, 0.16)',
   white: '#FFFFFF',
 };
 
@@ -42,7 +46,7 @@ export const MIN_TAP = 64;
 
 /** A soft, layered shadow that lifts cards off the page. */
 export const cardShadow = Platform.select({
-  default: { boxShadow: `0 2px 4px rgba(60, 30, 120, 0.06), 0 10px 24px ${Colors.shadow}` },
+  default: { boxShadow: `0 2px 4px rgba(59, 47, 38, 0.06), 0 10px 24px ${Colors.shadow}` },
 });
 
 /**
@@ -50,7 +54,7 @@ export const cardShadow = Platform.select({
  * The button sinks into the edge when pressed (see Bouncy).
  */
 export function raised(edge: string, depth = 6) {
-  return { boxShadow: `0 ${depth}px 0 ${edge}, 0 ${depth + 8}px 20px rgba(60, 30, 120, 0.18)` };
+  return { boxShadow: `0 ${depth}px 0 ${edge}, 0 ${depth + 8}px 20px rgba(59, 47, 38, 0.16)` };
 }
 
 /** A diagonal gradient between two colors. Falls back to the first color where gradients aren't drawn. */
@@ -66,4 +70,12 @@ export function shade(hex: string, amount: number) {
   const g = mix((n >> 8) & 255);
   const b = mix(n & 255);
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+/** Blends a #RRGGBB colour toward another by `amount` (0 keeps `hex`, 1 gives `toward`). */
+export function mix(hex: string, toward: string, amount: number) {
+  const a = parseInt(hex.slice(1), 16);
+  const b = parseInt(toward.slice(1), 16);
+  const ch = (shift: number) => Math.round(((a >> shift) & 255) * (1 - amount) + ((b >> shift) & 255) * amount);
+  return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }

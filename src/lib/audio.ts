@@ -79,6 +79,8 @@ function setTalking(next: boolean) {
   if (talking === next) return;
   talking = next;
   talkListeners.forEach((listener) => listener());
+  // The melody steps back while the narrator talks, so every word stays clear.
+  fadeMusic(musicTarget());
 }
 const subscribeTalking = (listener: () => void) => {
   talkListeners.add(listener);
@@ -406,3 +408,60 @@ export function playSfx(name: SfxName, { always = false } = {}) {
 export function pick<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
+
+// ---------------------------------------------------------------------------
+// Background melody
+// ---------------------------------------------------------------------------
+
+// Quiet on purpose: a soft bed under the menus, never competing with the narrator.
+const MUSIC_VOLUME = 0.22;
+const MUSIC_UNDER_VOICE = 0.07;
+let music: AudioPlayer | null = null;
+let musicOn = false;
+let musicFade: ReturnType<typeof setInterval> | null = null;
+
+const musicTarget = () => (musicOn ? (talking ? MUSIC_UNDER_VOICE : MUSIC_VOLUME) : 0);
+
+/** Moves the melody's volume to `to` over about half a second; pauses it once silent. */
+function fadeMusic(to: number) {
+  if (!music) return;
+  if (musicFade) clearInterval(musicFade);
+  const player = music;
+  if (to > 0 && !player.playing) player.play();
+  musicFade = setInterval(() => {
+    const now = player.volume;
+    const step = (to - now) * 0.25;
+    if (Math.abs(to - now) < 0.01) {
+      player.volume = to;
+      if (to === 0) player.pause();
+      if (musicFade) clearInterval(musicFade);
+      musicFade = null;
+      return;
+    }
+    player.volume = now + step;
+  }, 50);
+}
+
+/**
+ * Plays the gentle background melody on the menu screens (the path, the sticker book, the game
+ * lists). Games turn it off, so nothing plays under their own sounds and instructions.
+ */
+export function startMusic() {
+  if (!music) {
+    try {
+      music = createAudioPlayer(require('../../assets/audio/music/meadow.m4a'), { updateInterval: 1000 });
+      music.loop = true;
+      music.volume = 0;
+    } catch {
+      return;
+    }
+  }
+  musicOn = true;
+  fadeMusic(musicTarget());
+}
+
+export function stopMusic() {
+  musicOn = false;
+  fadeMusic(0);
+}
+

@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
-    ...raised('#C9D9F5'),
+    ...raised(Colors.edge),
   },
   reading: { letterSpacing: 6 },
   rhymeCard: { alignItems: 'center', gap: Spacing.sm },

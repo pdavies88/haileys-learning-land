@@ -451,7 +451,6 @@ export const GAME_SECTIONS = [
   { id: 'numbers', title: 'Numbers', picture: 'abacus', color: '#C98E2E' },
   { id: 'think', title: 'Think & solve', picture: 'puzzle', color: '#5E8A4A' },
   { id: 'focus', title: 'Calm & focus', picture: 'balloon', color: '#3F8682' },
-  { id: 'tots', title: 'Tiny tots', picture: 'duck', color: '#8A6A9E' },
 ] as const;
 
 export const GAMES = [
@@ -472,13 +471,19 @@ export const GAMES = [
   { id: 'breathe', title: 'Breathe with me', picture: 'balloon', color: '#60A5FA', section: 'focus', skills: 'Slow, calm breaths' },
   { id: 'snail', title: 'Snail trail', picture: 'snail', color: '#65A30D', section: 'focus', skills: 'Slow and steady' },
   { id: 'ispy', title: 'I spy', picture: 'ladybug', color: '#F59E0B', section: 'focus', skills: 'Look closely' },
-  { id: 'tots', title: 'Tiny tots', picture: 'duck', color: '#FB923C', section: 'tots', skills: 'Colors and counting' },
   { id: 'balance', title: 'Frog balance', picture: 'frog', color: '#22C55E', section: 'focus', skills: 'Balance the board' },
   { id: 'pop', title: 'Bubble wrap', picture: 'bubbles', color: '#38BDF8', section: 'focus', skills: 'Pop and relax' },
   { id: 'catch', title: 'Catch', picture: 'basket', color: '#F97316', section: 'focus', skills: 'Watch and catch' },
 ] as const;
 export type GameId = (typeof GAMES)[number]['id'];
 export type SectionId = (typeof GAME_SECTIONS)[number]['id'];
+
+/** Pictures for the daily path's sticker book: one for each finished path, in this order, then again. */
+export const STICKERS = [
+  'unicorn', 'rocket', 'rainbow', 'butterfly', 'lion', 'turtle', 'castle', 'dinosaur', 'owl', 'penguin',
+  'koala', 'panda', 'whale', 'octopus', 'elephant', 'monkey', 'tiger', 'zebra', 'bee', 'ladybug',
+  'snail', 'frog', 'kite', 'moon', 'sun', 'crown', 'flower', 'boat', 'drum', 'umbrella',
+];
 
 /** What I spy asks her to find, a different one each round. */
 export const SPY_TARGETS = [
@@ -542,7 +547,15 @@ export const say = {
 
 /** Fixed lines: instructions, encouragement and celebrations. */
 export const LINES = {
-  hello: 'Hi! What shall we play today?',
+  pathHello: "Hi! Here is your path for today. Tap go to start!",
+  pathNext: 'You kept trying. Great job! On to the next one.',
+  pathLast: 'Great job! Last one. Time to breathe.',
+  pathDone: 'You did your whole path! Here is a surprise for your sticker book.',
+  pathSeeYou: 'You finished your path today. See you tomorrow!',
+  pathFirst: "Let's finish your path first!",
+  stickersIntro: 'Here are all your stickers!',
+  welcomeHello: "Hello! I'm your fox friend. Every day, I'll show you a path of fun games.",
+  welcomeGrownUp: 'Now ask a grown-up to help with this part.',
   tryAgain: "Let's try again!",
   almost: 'Almost! Try again.',
   together: "Let's try together.",
@@ -593,7 +606,6 @@ export const LINES = {
   memoryNope: 'Not a match.',
   memoryMatch: 'Match!',
   popIntro: 'Pop all the bubbles!',
-  totsIntro: 'Tap anything to hear its name!',
   balIntro: 'Pick a frog. Then tap a spot to make the board level!',
   balWin: "It's level!",
   popMore: 'More bubbles!',
@@ -678,6 +690,8 @@ export function spokenLines(): Record<string, string> {
     // Build a story names the hero and the friend she picks.
     ...STORY_HEROES.map((h) => h.id),
     ...STORY_FRIENDS,
+    // The sticker book says each sticker's name.
+    ...STICKERS,
   ]);
   for (const picture of pictureNames) lines[say.picture(picture)] = capitalize(picture === 'queen' ? 'queen' : picture);
 

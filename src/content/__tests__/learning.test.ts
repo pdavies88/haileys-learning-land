@@ -38,9 +38,9 @@ describe('content', () => {
     }
   });
 
-  it('has twenty-one games, each with a screen and a card picture', () => {
-    expect(GAMES).toHaveLength(21);
-    expect(new Set(GAMES.map((g) => g.id)).size).toBe(21);
+  it('has twenty games, each with a screen and a card picture', () => {
+    expect(GAMES).toHaveLength(20);
+    expect(new Set(GAMES.map((g) => g.id)).size).toBe(20);
   });
 
   it('credits every Story Shelf book and gives each page a picture', () => {

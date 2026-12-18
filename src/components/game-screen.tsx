@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,8 +7,10 @@ import { Bouncy } from '@/components/bouncy';
 import { CalmBreak } from '@/components/calm-break';
 import { Pic } from '@/components/pic';
 import { Txt } from '@/components/txt';
-import { Colors, MIN_TAP, Spacing, gradient, raised, shade } from '@/constants/theme';
-import { abandonSpeech } from '@/lib/audio';
+import { Colors, MIN_TAP, Spacing, gradient, mix, raised } from '@/constants/theme';
+import { abandonSpeech, stopMusic } from '@/lib/audio';
+import { activeStep, leaveStep, usePath } from '@/lib/path';
+import { GAMES } from '@/content/learning';
 
 type Props = {
   title: string;
@@ -31,11 +33,22 @@ export function GameScreen({ title, background, onRepeat, progress, level, calm 
   const leaving = useRef(false);
 
   // When the game closes (Home button or a swipe back), drop anything still waiting on the voice,
-  // so a celebration or the next question can't play after the child has left.
-  useEffect(() => () => abandonSpeech(), []);
+  // so a celebration or the next question can't play after the child has left. Leaving a path
+  // step early doesn't finish it.
+  useEffect(() => {
+    // Games play their own sounds: the menu melody stops while one is open.
+    stopMusic();
+    return () => {
+      abandonSpeech();
+      leaveStep();
+    };
+  }, []);
+  // Opened from the daily path: show the day's steps, so she sees this one and what comes next.
+  const [step] = useState(activeStep);
+  const path = usePath();
 
   return (
-    <View style={[styles.screen, gradient(shade(background, 0.35), shade(background, -0.06), 180), { paddingTop: insets.top + Spacing.sm }]}>
+    <View style={[styles.screen, gradient(mix(background, Colors.background, 0.6), mix(background, Colors.background, 0.35), 180), { paddingTop: insets.top + Spacing.sm }]}>
       <View style={[styles.bar, { paddingLeft: insets.left + Spacing.md, paddingRight: insets.right + Spacing.md }]}>
         <Bouncy
           accessibilityLabel="Go home"
@@ -79,6 +92,22 @@ export function GameScreen({ title, background, onRepeat, progress, level, calm 
           <View style={styles.spacer} />
         )}
       </View>
+      {step ? (
+        <View style={styles.steps} accessible accessibilityLabel="Today's path">
+          {path.plan.map((id, i) => {
+            const done = path.done.includes(id);
+            const now = id === step;
+            return (
+              <View key={id} style={styles.stepRow}>
+                {i > 0 && <View style={[styles.stepLine, done && styles.stepLineDone]} />}
+                <View style={[styles.stepDot, now && styles.stepNow, done && styles.stepDone]}>
+                  <Pic name={done ? 'check' : GAMES.find((g) => g.id === id)?.picture ?? 'star'} size={now ? 28 : 22} style={!now && !done ? styles.stepLater : undefined} />
+                </View>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
       <View style={[styles.body, { paddingBottom: insets.bottom + Spacing.sm, paddingLeft: insets.left, paddingRight: insets.right }]}>
         <CalmBreak enabled={calm}>{children}</CalmBreak>
       </View>
@@ -115,4 +144,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.7)',
   },
   body: { flex: 1 },
+  steps: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', marginTop: Spacing.xs, paddingHorizontal: Spacing.sm, paddingVertical: 4, borderRadius: 999, backgroundColor: 'rgba(255,248,232,0.85)' },
+  stepRow: { flexDirection: 'row', alignItems: 'center' },
+  stepLine: { width: 14, height: 3, borderRadius: 2, backgroundColor: 'rgba(59,47,38,0.2)' },
+  stepLineDone: { backgroundColor: Colors.green },
+  stepDot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.white },
+  stepNow: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderColor: Colors.ink },
+  stepDone: { backgroundColor: '#E3F6E8' },
+  stepLater: { opacity: 0.45 },
 });

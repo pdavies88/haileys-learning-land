@@ -1,6 +1,16 @@
 # Hailey's Learning Land
 
-A free learning app for young children, with twenty-one games, built with Expo (SDK 58) and React Native. It runs on iPhone, iPad and Android, including Amazon Fire tablets. Everything works offline: no accounts, ads, purchases, tracking or saved data.
+A free learning app for young children, with twenty games, built with Expo (SDK 58) and React Native. It runs on iPhone, iPad and Android, including Amazon Fire tablets. Everything works offline: no accounts, ads, purchases or tracking. Only the daily path progress, the sticker book and the grown-up settings are saved, on the device.
+
+## The daily path
+
+Home is today's path, built for children aged 4 to 7 with ADHD. The fox shows three or four short games in the same order every day: a warm-up, one or two learning games, then breathing. Each step takes about three minutes and ends on its own (`src/lib/path-plan.ts` sets when). A row of pictures at the top of each game shows this step and the next. Finishing the path gives a surprise sticker for the sticker book, which only grows: a missed day takes nothing away. After the path, "All games" opens the full list. Grown-ups choose three or four games and whether the full list opens before the path. Progress is kept on the device with `expo-sqlite/kv-store` (`src/lib/path.ts`).
+
+On first launch the fox welcomes her out loud, then a grown-up types her name (shown on the path as "Hi, Hailey!") and picks the path length. A soft lullaby (`assets/audio/music/meadow.m4a`, composed in `audio-tools/make_music.py`) plays quietly on the menu screens, dips while the narrator talks, and stops inside games; grown-ups can turn it off.
+
+Generated storybook art goes in `assets/storybook/` (see its README for the style guide and prompts) and replaces the matching pictures with `npm run apply:art`.
+
+The design follows research on young children with ADHD: a fixed visual routine, short steps, immediate effort-focused praise, no streaks or losses, plain screens, and an ending built into the app.
 
 ## Games
 
@@ -21,7 +31,6 @@ A free learning app for young children, with twenty-one games, built with Expo (
 - **Breathe with me:** hold the balloon and breathe in while the narrator counts to four and the balloon fills; let go and breathe out for four while it shrinks. Four breaths fill a jar with stars.
 - **Snail trail:** drag the snail along a winding path to its house. Going too fast makes it hide in its shell, so slow and steady is the only way home.
 - **I spy:** find every star, heart or ladybug hidden among a busy jumble of pictures. Each round hides more among more.
-- **Tiny tots:** a sound board for toddlers. Pick colors, shapes, animals or numbers by picture, then tap anything to hear its name.
 - **Frog balance:** after the seesaw toy used in occupational therapy. A frog sits on one side of the board; pick small, medium or big frogs and tap spots on the other side until it's level. Heavier frogs and frogs further out tip it more, and the board swings to show it.
 
 Every instruction is spoken aloud, and the speaker button repeats it. A right answer gets a success sound and confetti, with no spoken praise that could carry over into the next screen. Wrong answers get a gentle wiggle and "Let's try again!", never a buzzer, and after two misses an owl Help button offers a clue (it takes away a wrong choice, or plays the next letter's sound) without giving the answer. Games start at a level pitched for a five-year-old, move up after two first-try answers in a row, and ease off after two misses on one question. The current level shows next to the game's title. Answers respond the moment they're touched, treats and ingredients count every finger even when several tap at once, extra taps are ignored while a right answer is celebrated, and leaving a game cancels anything it was about to say.

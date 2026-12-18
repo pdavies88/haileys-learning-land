@@ -30,6 +30,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
-    ...raised('#E4DEF5', 5),
+    ...raised(Colors.edge, 5),
   },
 });

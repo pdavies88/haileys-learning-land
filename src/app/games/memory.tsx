@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     backfaceVisibility: 'hidden',
     ...raised('rgba(20, 110, 70, 0.35)', 4),
   },
-  back: { ...gradient('#34D399', '#16A06A', 150), borderWidth: 3, borderColor: 'rgba(255,255,255,0.5)' },
+  back: { ...gradient('#5E9A6A', '#3F7A52', 150), borderWidth: 3, borderColor: 'rgba(255,248,232,0.6)' },
   front: { backgroundColor: Colors.white },
   matched: { backgroundColor: '#FFF8D6' },
 });

@@ -567,7 +567,7 @@ export default function Chef() {
 
 const styles = StyleSheet.create({
   recipes: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', gap: Spacing.md, padding: Spacing.md },
-  recipeCard: { backgroundColor: Colors.white, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, ...raised('#F1D3BD') },
+  recipeCard: { backgroundColor: Colors.white, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, ...raised(Colors.edge) },
   steps: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.sm, paddingTop: Spacing.sm },
   chip: { paddingHorizontal: Spacing.md, paddingVertical: 6, borderRadius: 999, backgroundColor: Colors.white },
   chipOn: { backgroundColor: Colors.orange },
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   sortBody: { flex: 1, alignItems: 'center', justifyContent: 'flex-start', padding: Spacing.md, paddingTop: Spacing.xl * 2, gap: Spacing.xl * 2 },
   stepBody: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', padding: Spacing.md, gap: Spacing.md },
   kitchen: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, flexWrap: 'wrap', justifyContent: 'center' },
-  card: { backgroundColor: Colors.white, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, alignItems: 'center', ...raised('#F1D3BD', 5) },
+  card: { backgroundColor: Colors.white, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm, alignItems: 'center', ...raised(Colors.edge, 5) },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   inBowl: { position: 'absolute', top: '24%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   shelf: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.sm, backgroundColor: 'rgba(255,255,255,0.55)', borderRadius: Radius.lg, padding: Spacing.sm },

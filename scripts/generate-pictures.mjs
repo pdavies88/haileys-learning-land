@@ -98,6 +98,8 @@ for (const [name, code] of Object.entries(pictures)) {
 for (const old of readdirSync(picsDir)) {
   if (![...written.values()].some((name) => `${name}.png` === old)) unlinkSync(join(picsDir, old));
 }
+// Generated storybook art in assets/storybook/ replaces the emoji it is named after.
+execFileSync('node', [join(root, 'scripts', 'apply-storybook-art.mjs')], { stdio: 'inherit' });
 // Coloring pages: render each picture large in full color, then trace the borders between its
 // color areas into smooth vector line art (scripts/coloring.py, needs the .art-venv Python
 // environment). The app draws the outlines with Skia, so they stay sharp at any size; small PNGs
