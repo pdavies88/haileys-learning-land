@@ -2,7 +2,16 @@
 // Extra storybook art (fox poses and the like) from assets/storybook/.
 
 export const STORYBOOK_FILES: Record<string, number> = {
+  'cake-plain': require('../../assets/storybook-app/cake-plain.png'),
+  'chocolate': require('../../assets/storybook-app/chocolate.png'),
   'fox-cheer': require('../../assets/storybook-app/fox-cheer.png'),
   'fox-point': require('../../assets/storybook-app/fox-point.png'),
   'fox-sleep': require('../../assets/storybook-app/fox-sleep.png'),
+  'lettuce': require('../../assets/storybook-app/lettuce.png'),
+  'muffin': require('../../assets/storybook-app/muffin.png'),
+  'oven': require('../../assets/storybook-app/oven.png'),
+  'pasta': require('../../assets/storybook-app/pasta.png'),
+  'pie': require('../../assets/storybook-app/pie.png'),
+  'pumpkin': require('../../assets/storybook-app/pumpkin.png'),
+  'sandwich': require('../../assets/storybook-app/sandwich.png'),
 };

@@ -8,6 +8,8 @@
  * same picture, so turning the tablet re-lays the picture without changing the round.
  */
 
+import PICTURE_WIDTHS from './spy-widths.json';
+
 export type SceneKind = 'park' | 'town' | 'beach' | 'farm' | 'forest' | 'snow' | 'playground' | 'garden' | 'ocean' | 'camp';
 export const SCENE_KINDS: SceneKind[] = ['park', 'town', 'beach', 'farm', 'forest', 'snow', 'playground', 'garden', 'ocean', 'camp'];
 
@@ -104,8 +106,12 @@ function weighted<T extends string>(rand: Rand, weights: Partial<Record<T, numbe
 
 type Box = [number, number, number, number]; // left, top, right, bottom
 
-/** How wide each thing is, compared with its height, for working out what it hides. */
-const WIDTH: Record<ThingKind, number> = {
+/**
+ * How wide each thing is, compared with its height, for working out what it hides. The storybook
+ * pictures' own shapes (src/lib/spy-widths.json, made by scripts/build-spy-sprites.mjs) win over
+ * these first guesses.
+ */
+const GUESSED_WIDTH: Record<ThingKind, number> = {
   person: 0.4, tree: 0.9, pine: 0.7, bush: 1.6, flower: 0.6, dog: 1.5, cat: 1.3, duck: 1.2, bird: 1.3,
   bench: 2.2, lamp: 0.3, house: 0.85, car: 2, stall: 1.25, umbrella: 1.1, castle: 1.3, crab: 1.6,
   ball: 1, boat: 1.3, swimmer: 1.2,
@@ -117,6 +123,7 @@ const WIDTH: Record<ThingKind, number> = {
   tent: 1.4, campfire: 1.2, canoe: 2.6,
   target: 1,
 };
+const WIDTH: Record<ThingKind, number> = { ...GUESSED_WIDTH, ...(PICTURE_WIDTHS as Partial<Record<ThingKind, number>>), target: 1 };
 
 /** The solid parts of a thing: the boxes that hide whatever is behind them. */
 export function solidBoxes(t: Thing): Box[] {

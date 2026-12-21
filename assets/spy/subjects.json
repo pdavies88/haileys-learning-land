@@ -1,0 +1,179 @@
+{
+  "_comment": "Pictures for the busy I spy places. Each is one kind of thing in the crowd (src/lib/spy-scene.ts); -2, -3 are extra looks. Kinds that already have a storybook picture use it instead (scripts/build-spy-sprites.mjs).",
+  "spy-person-1": {
+    "subject": "a little girl in a red dress and yellow boots, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-2": {
+    "subject": "a boy in a blue t-shirt and green shorts, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-3": {
+    "subject": "a grown-up woman in a purple coat carrying a small bag, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-4": {
+    "subject": "a grown-up man in a mustard yellow jumper and brown trousers, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-5": {
+    "subject": "a grandma with white hair and a green cardigan, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-6": {
+    "subject": "a child in an orange striped top and blue jeans, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-7": {
+    "subject": "a girl with dark curly hair in a pink jumper, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-person-8": {
+    "subject": "a grandpa with a flat cap and a teal jacket, full body, standing and walking, seen from the side",
+    "kind": "creature"
+  },
+  "spy-pine": {
+    "subject": "a tall green pine tree",
+    "kind": "thing"
+  },
+  "spy-bush": {
+    "subject": "a round green leafy bush",
+    "kind": "thing"
+  },
+  "spy-bench": {
+    "subject": "a wooden park bench, seen from the front",
+    "kind": "thing"
+  },
+  "spy-lamp": {
+    "subject": "an old-fashioned dark green street lamp post",
+    "kind": "thing"
+  },
+  "spy-stall": {
+    "subject": "a little market stall with a red and white striped awning and fruit",
+    "kind": "thing"
+  },
+  "spy-swimmer": {
+    "subject": "a child swimming in a yellow rubber ring, head and arms above blue water",
+    "kind": "creature"
+  },
+  "spy-barn": {
+    "subject": "a red wooden farm barn with a white door",
+    "kind": "thing"
+  },
+  "spy-hay": {
+    "subject": "a round golden hay bale",
+    "kind": "thing"
+  },
+  "spy-tractor": {
+    "subject": "a little green farm tractor, seen from the side",
+    "kind": "thing"
+  },
+  "spy-rock": {
+    "subject": "a grey boulder",
+    "kind": "thing"
+  },
+  "spy-sled": {
+    "subject": "a wooden sled with red runners, seen from the side",
+    "kind": "thing"
+  },
+  "spy-slide": {
+    "subject": "a playground slide with a ladder, seen from the side",
+    "kind": "thing"
+  },
+  "spy-swing": {
+    "subject": "a playground swing set with one swing",
+    "kind": "thing"
+  },
+  "spy-gnome": {
+    "subject": "a garden gnome with a red pointed hat and a white beard",
+    "kind": "creature"
+  },
+  "spy-seafish": {
+    "subject": "a blue sea fish with white stripes, seen from the side",
+    "kind": "creature"
+  },
+  "spy-seafish-2": {
+    "subject": "a yellow and purple tropical fish, seen from the side",
+    "kind": "creature"
+  },
+  "spy-seafish-3": {
+    "subject": "a round pink fish, seen from the side",
+    "kind": "creature"
+  },
+  "spy-coral": {
+    "subject": "a branching pink coral",
+    "kind": "thing"
+  },
+  "spy-coral-2": {
+    "subject": "a purple fan coral",
+    "kind": "thing"
+  },
+  "spy-seaweed": {
+    "subject": "tall wavy green seaweed",
+    "kind": "thing"
+  },
+  "spy-tent": {
+    "subject": "an orange triangle camping tent with its door open",
+    "kind": "thing"
+  },
+  "spy-campfire": {
+    "subject": "a small campfire with crossed logs and flames",
+    "kind": "thing"
+  },
+  "spy-canoe": {
+    "subject": "a red wooden canoe, seen from the side",
+    "kind": "thing"
+  },
+  "spy-chicken": {
+    "subject": "a white hen, seen from the side",
+    "kind": "creature"
+  },
+  "spy-umbrella": {
+    "subject": "a striped red and white beach umbrella standing in a little sand",
+    "kind": "thing"
+  },
+  "spy-castle": {
+    "subject": "a sandcastle with a little flag on top",
+    "kind": "thing"
+  },
+  "spy-tree-2": {
+    "subject": "a leafy round oak tree",
+    "kind": "thing"
+  },
+  "spy-house-2": {
+    "subject": "a small yellow cottage with a red roof",
+    "kind": "thing"
+  },
+  "spy-house-3": {
+    "subject": "a tall blue town house with a door and windows",
+    "kind": "thing"
+  },
+  "spy-car-2": {
+    "subject": "a little yellow car, seen from the side",
+    "kind": "thing"
+  },
+  "spy-flower-2": {
+    "subject": "a pink tulip",
+    "kind": "thing"
+  },
+  "spy-flower-3": {
+    "subject": "a purple flower with a green stem",
+    "kind": "thing"
+  },
+  "spy-dog-2": {
+    "subject": "a small brown dog, seen from the side",
+    "kind": "creature"
+  },
+  "spy-cow": {
+    "subject": "a black and white cow standing, full body, seen from the side",
+    "kind": "creature"
+  },
+  "spy-pig": {
+    "subject": "a pink pig standing, full body, seen from the side",
+    "kind": "creature"
+  },
+  "spy-cat": {
+    "subject": "a ginger cat sitting, full body",
+    "kind": "creature"
+  }
+}

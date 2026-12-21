@@ -242,11 +242,7 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
     id: 'fruit-salad',
     name: 'fruit salad',
     result: 'salad',
-    steps: [
-      { kind: 'add', item: 'apple', one: 'apple', many: 'apples' },
-      { kind: 'add', item: 'banana', one: 'banana', many: 'bananas' },
-      { kind: 'stir' },
-    ],
+    steps: [{ kind: 'add', item: 'apple', one: 'apple', many: 'apples' }, { kind: 'add', item: 'banana', one: 'banana', many: 'bananas' }, { kind: 'stir' }],
   },
   {
     id: 'pizza',
@@ -254,6 +250,7 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
     result: 'pizza',
     steps: [
       { kind: 'add', item: 'tomato', one: 'tomato', many: 'tomatoes' },
+      { kind: 'add', item: 'cheese', one: 'slice of cheese', many: 'slices of cheese' },
       { kind: 'add', item: 'mushroom', one: 'mushroom', many: 'mushrooms' },
       { kind: 'bake' },
     ],
@@ -268,11 +265,7 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
     id: 'pancakes',
     name: 'pancakes',
     result: 'pancakes',
-    steps: [
-      { kind: 'add', item: 'egg', one: 'egg', many: 'eggs' },
-      { kind: 'stir' },
-      { kind: 'add', item: 'blueberries', one: 'blueberry', many: 'blueberries' },
-    ],
+    steps: [{ kind: 'add', item: 'egg', one: 'egg', many: 'eggs' }, { kind: 'stir' }, { kind: 'add', item: 'blueberries', one: 'blueberry', many: 'blueberries' }],
   },
   {
     id: 'cake',
@@ -280,6 +273,7 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
     result: 'cake',
     steps: [
       { kind: 'add', item: 'egg', one: 'egg', many: 'eggs' },
+      { kind: 'stir' },
       { kind: 'add', item: 'cherries', one: 'cherry', many: 'cherries' },
       { kind: 'bake' },
     ],
@@ -288,21 +282,13 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
     id: 'juice',
     name: 'fruit juice',
     result: 'juice',
-    steps: [
-      { kind: 'add', item: 'orange', one: 'orange', many: 'oranges' },
-      { kind: 'add', item: 'lemon', one: 'lemon', many: 'lemons' },
-      { kind: 'stir' },
-    ],
+    steps: [{ kind: 'add', item: 'orange', one: 'orange', many: 'oranges' }, { kind: 'add', item: 'lemon', one: 'lemon', many: 'lemons' }, { kind: 'stir' }],
   },
   {
     id: 'cupcakes',
     name: 'cupcakes',
     result: 'cupcake',
-    steps: [
-      { kind: 'add', item: 'egg', one: 'egg', many: 'eggs' },
-      { kind: 'add', item: 'strawberry', one: 'strawberry', many: 'strawberries' },
-      { kind: 'bake' },
-    ],
+    steps: [{ kind: 'add', item: 'egg', one: 'egg', many: 'eggs' }, { kind: 'add', item: 'strawberry', one: 'strawberry', many: 'strawberries' }, { kind: 'bake' }],
   },
   {
     id: 'soup',
@@ -311,7 +297,68 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
     steps: [
       { kind: 'add', item: 'carrot', one: 'carrot', many: 'carrots' },
       { kind: 'add', item: 'tomato', one: 'tomato', many: 'tomatoes' },
+      { kind: 'add', item: 'corn', one: 'corn cob', many: 'corn cobs' },
       { kind: 'stir' },
+    ],
+  },
+  {
+    id: 'sandwich',
+    name: 'sandwich',
+    result: 'sandwich',
+    steps: [
+      { kind: 'add', item: 'cheese', one: 'slice of cheese', many: 'slices of cheese' },
+      { kind: 'add', item: 'tomato', one: 'tomato', many: 'tomatoes' },
+      { kind: 'add', item: 'lettuce', one: 'lettuce leaf', many: 'lettuce leaves' },
+    ],
+  },
+  {
+    id: 'cookies',
+    name: 'cookies',
+    result: 'cookie',
+    steps: [
+      { kind: 'add', item: 'egg', one: 'egg', many: 'eggs' },
+      { kind: 'stir' },
+      { kind: 'add', item: 'chocolate', one: 'chocolate chip', many: 'chocolate chips' },
+      { kind: 'bake' },
+    ],
+  },
+  {
+    id: 'muffins',
+    name: 'blueberry muffins',
+    result: 'muffin',
+    steps: [
+      { kind: 'add', item: 'egg', one: 'egg', many: 'eggs' },
+      { kind: 'add', item: 'blueberries', one: 'blueberry', many: 'blueberries' },
+      { kind: 'stir' },
+      { kind: 'bake' },
+    ],
+  },
+  {
+    id: 'pasta',
+    name: 'pasta',
+    result: 'pasta',
+    steps: [
+      { kind: 'add', item: 'tomato', one: 'tomato', many: 'tomatoes' },
+      { kind: 'add', item: 'mushroom', one: 'mushroom', many: 'mushrooms' },
+      { kind: 'stir' },
+      { kind: 'add', item: 'cheese', one: 'slice of cheese', many: 'slices of cheese' },
+    ],
+  },
+  {
+    id: 'sundae',
+    name: 'ice cream sundae',
+    result: 'ice cream',
+    steps: [{ kind: 'sort' }, { kind: 'add', item: 'cherries', one: 'cherry', many: 'cherries' }, { kind: 'add', item: 'strawberry', one: 'strawberry', many: 'strawberries' }],
+  },
+  {
+    id: 'pie',
+    name: 'pumpkin pie',
+    result: 'pie',
+    steps: [
+      { kind: 'add', item: 'pumpkin', one: 'pumpkin', many: 'pumpkins' },
+      { kind: 'add', item: 'egg', one: 'egg', many: 'eggs' },
+      { kind: 'stir' },
+      { kind: 'bake' },
     ],
   },
 ];
@@ -319,7 +366,7 @@ export const RECIPES: { id: string; name: string; result: string; steps: ChefSte
 /** Everything on the pantry shelf. The right ingredient sits among a few of these. */
 export const PANTRY = [
   'apple', 'banana', 'tomato', 'mushroom', 'strawberry', 'egg', 'blueberries', 'cherries', 'carrot', 'lemon', 'pear',
-  'corn', 'cheese', 'grapes', 'orange',
+  'corn', 'cheese', 'grapes', 'orange', 'lettuce', 'chocolate', 'pumpkin',
 ];
 
 /** How many of an ingredient a recipe can ask for. */
@@ -334,7 +381,12 @@ export const SORT_FRUIT: Record<string, string[]> = {
   orange: ['orange', 'carrot', 'peach'],
 };
 
-const ORDER_WORDS = ['First', 'Next', 'Last'];
+/** The word for a recipe's step: "First", then "Next" and "Then", and "Last" for the final step. */
+export function orderWord(step: number, steps: number) {
+  if (step === 0) return 'First';
+  if (step === steps - 1) return 'Last';
+  return step === 1 ? 'Next' : 'Then';
+}
 
 // ---------------------------------------------------------------------------
 // Color & Shape Quest
@@ -439,6 +491,52 @@ export const SONGS: Song[] = [
       [[4, 'and'], [3, 'washed'], [2, 'the'], [3, 'spi'], [4, 'der'], [2, 'out']],
     ],
   },
+  {
+    id: 'rain',
+    title: 'Rain, Rain, Go Away',
+    picture: 'umbrella',
+    lines: [
+      [[4, 'Rain'], [2, 'rain'], [4, 'go'], [4, 'a'], [2, 'way']],
+      [[4, 'Come'], [4, 'a'], [2, 'gain'], [5, 'an'], [4, 'oth'], [4, 'er'], [2, 'day']],
+      [[4, 'Lit'], [4, 'tle'], [2, 'chil'], [2, 'dren'], [5, 'want'], [4, 'to'], [2, 'play']],
+    ],
+  },
+  {
+    id: 'london',
+    title: 'London Bridge Is Falling Down',
+    picture: 'castle',
+    lines: [
+      [[4, 'Lon'], [5, 'don'], [4, 'Bridge'], [3, 'is'], [2, 'fall'], [3, 'ing'], [4, 'down']],
+      [[1, 'fall'], [2, 'ing'], [3, 'down']],
+      [[2, 'fall'], [3, 'ing'], [4, 'down']],
+      [[4, 'Lon'], [5, 'don'], [4, 'Bridge'], [3, 'is'], [2, 'fall'], [3, 'ing'], [4, 'down']],
+      [[1, 'my'], [4, 'fair'], [2, 'la'], [0, 'dy']],
+    ],
+  },
+  {
+    id: 'oldman',
+    title: 'This Old Man',
+    picture: 'bone',
+    lines: [
+      [[4, 'This'], [2, 'old'], [4, 'man'], [4, 'he'], [2, 'played'], [4, 'one']],
+      [[5, 'He'], [4, 'played'], [3, 'knick'], [2, 'knack'], [1, 'on'], [2, 'my'], [3, 'thumb']],
+      [[2, 'With'], [3, 'a'], [4, 'knick'], [0, 'knack'], [0, 'pad'], [0, 'dy'], [0, 'whack']],
+      [[0, 'Give'], [1, 'a'], [2, 'dog'], [3, 'a'], [4, 'bone']],
+      [[4, 'This'], [1, 'old'], [1, 'man'], [3, 'came'], [2, 'roll'], [1, 'ing'], [0, 'home']],
+    ],
+  },
+  {
+    id: 'jingle',
+    title: 'Jingle Bells',
+    picture: 'bell',
+    lines: [
+      [[2, 'Jin'], [2, 'gle'], [2, 'bells']],
+      [[2, 'jin'], [2, 'gle'], [2, 'bells']],
+      [[2, 'jin'], [4, 'gle'], [0, 'all'], [1, 'the'], [2, 'way']],
+      [[3, 'Oh'], [3, 'what'], [3, 'fun'], [3, 'it'], [3, 'is'], [2, 'to'], [2, 'ride']],
+      [[2, 'in'], [2, 'a'], [1, 'one'], [1, 'horse'], [2, 'o'], [1, 'pen'], [4, 'sleigh']],
+    ],
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -468,7 +566,7 @@ export const GAMES = [
   { id: 'quest', title: 'Shape quest', picture: 'blue diamond', color: '#0EA5E9', section: 'think', skills: 'Shapes and building' },
   { id: 'follow', title: 'Follow me', picture: 'footprints', color: '#3B82F6', section: 'think', skills: 'Watch, remember, repeat' },
   { id: 'redlight', title: 'Stop and Go', picture: 'stoplight', color: '#EF4444', section: 'focus', skills: 'Stop and go' },
-  { id: 'breathe', title: 'Breathe with me', picture: 'balloon', color: '#60A5FA', section: 'focus', skills: 'Slow, calm breaths' },
+  { id: 'breathe', title: 'Breathe with me', picture: 'cake', color: '#60A5FA', section: 'focus', skills: 'Slow, calm breaths' },
   { id: 'snail', title: 'Snail trail', picture: 'snail', color: '#65A30D', section: 'focus', skills: 'Slow and steady' },
   { id: 'ispy', title: 'I spy', picture: 'ladybug', color: '#F59E0B', section: 'focus', skills: 'Look closely' },
   { id: 'balance', title: 'Frog balance', picture: 'frog', color: '#22C55E', section: 'focus', skills: 'Balance the board' },
@@ -583,11 +681,10 @@ export const LINES = {
   rlStopThere: 'Stop right there!',
   rlOops: 'Oops! Red means stop.',
   rlWin: 'You made it!',
-  brIntro: 'Hold the balloon and breathe in. Let go and breathe out.',
-  brLetGo: 'Now let go.',
-  brIn: 'Breathe in.',
-  brOut: 'Breathe out.',
-  brDone: 'Four calm breaths. Well done!',
+  brIntro: "Let's blow out the birthday candles! Tap the flower to start.",
+  brSmell: 'Smell the flower.',
+  brBlow: 'Now blow out the candle.',
+  brDone: 'You blew out every candle. Happy birthday!',
   snIntro: 'Take the snail home. Go slow!',
   snFast: 'Too fast! Slow and steady.',
   snHome: 'Home sweet home!',
@@ -736,7 +833,7 @@ export function spokenLines(): Record<string, string> {
   for (const recipe of RECIPES) {
     lines[say.recipe(recipe.id)] = `Let's make ${recipe.name}!`;
     recipe.steps.forEach((step, i) => {
-      const order = ORDER_WORDS[i];
+      const order = orderWord(i, recipe.steps.length);
       if (step.kind === 'add') {
         for (let n = CHEF_MIN; n <= CHEF_MAX; n++) lines[say.chefAdd(recipe.id, i, n)] = `${order}, add ${NUMBER_WORDS[n]} ${step.many}.`;
         return;

@@ -1,10 +1,8 @@
-/* eslint-disable react-hooks/refs -- the flagged code runs in finger handlers, not during render. */
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
-  ZoomIn,
+  FadeIn,
   cancelAnimation,
   useAnimatedStyle,
   useReducedMotion,
@@ -16,190 +14,178 @@ import Animated, {
 
 import { useCelebration } from '@/components/celebration';
 import { GameScreen } from '@/components/game-screen';
+import { PaintedBox } from '@/components/painted';
 import { Pic } from '@/components/pic';
-import { Txt } from '@/components/txt';
-import { Colors, Spacing, cardShadow } from '@/constants/theme';
 import { say } from '@/content/learning';
 import { pause, speak } from '@/lib/audio';
 
-const COUNT_MS = 1000;
-const COUNTS = 4;
-const BREATHS = 4; // breaths to fill the stars
-const SMALL = 0.55;
-const BIG = 1.15;
-const IN_COLOR = Colors.blue;
-const OUT_COLOR = Colors.green;
+const CANDLES = 4;
+const SMELL_MS = 3500; // a slow breath in
+const BLOW_MS = 4500; // a longer breath out
+const CANDLE_COLORS = ['#E8A0B4', '#9CC3E6', '#F2D27A', '#A8D5A2'];
 
-type Phase = 'ready' | 'in' | 'full' | 'out';
+type Phase = 'ready' | 'smell' | 'blow' | 'party';
+
+/** One candle on the cake. Its flame flickers while lit, shrinks as she blows, and leaves a puff of smoke. */
+function Candle({ color, lit, blowing, size, seed }: { color: string; lit: boolean; blowing: boolean; size: number; seed: number }) {
+  const flame = useSharedValue(lit ? 1 : 0);
+  const flicker = useSharedValue(0);
+  const smoke = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reduceMotion || !lit) {
+      cancelAnimation(flicker);
+      flicker.set(0);
+      return;
+    }
+    flicker.set(withRepeat(withSequence(withTiming(1, { duration: 180 }), withTiming(-1, { duration: 220 })), -1, true));
+  }, [lit, reduceMotion, flicker]);
+
+  useEffect(() => {
+    if (blowing) {
+      // The flame bends and shrinks through the whole breath out, then goes out.
+      flame.set(withTiming(0, { duration: BLOW_MS, easing: Easing.in(Easing.quad) }));
+      smoke.set(0);
+      smoke.set(withSequence(withTiming(0, { duration: BLOW_MS - 300 }), withTiming(1, { duration: 1600 })));
+    } else if (lit) {
+      flame.set(withTiming(1, { duration: 400 }));
+      smoke.set(0);
+    }
+  }, [blowing, lit, flame, smoke]);
+
+  const flameStyle = useAnimatedStyle(() => ({
+    opacity: flame.value > 0.03 ? 1 : 0,
+    transform: [{ rotate: `${flicker.value * 4 + (1 - flame.value) * 25}deg` }, { scale: 0.35 + flame.value * 0.65 }],
+  }));
+  const smokeStyle = useAnimatedStyle(() => ({
+    opacity: smoke.value > 0 ? 0.6 * (1 - smoke.value) : 0,
+    transform: [{ translateY: -smoke.value * size * 0.9 }, { scale: 0.6 + smoke.value * 0.8 }],
+  }));
+
+  const w = size * 0.26;
+  const h = size;
+  return (
+    <View style={{ width: size * 0.5, height: h + size * 0.55, alignItems: 'center', justifyContent: 'flex-end' }}>
+      <Animated.View style={[styles.smoke, { width: size * 0.3, height: size * 0.3, borderRadius: size, top: 0 }, smokeStyle]} />
+      <Animated.View style={[{ width: size * 0.3, height: size * 0.45, transformOrigin: 'bottom' }, flameStyle]}>
+        <View style={[styles.glow, { borderRadius: size }]} />
+        <View style={[styles.flame, { borderTopLeftRadius: size * 0.15, borderTopRightRadius: size * 0.15, borderBottomLeftRadius: size * 0.2, borderBottomRightRadius: size * 0.2 }]}>
+          <View style={styles.flameCore} />
+        </View>
+      </Animated.View>
+      <View style={{ width: 2, height: size * 0.08, backgroundColor: '#4A3426' }} />
+      <PaintedBox width={w} height={h} radius={w * 0.3} color={color} seed={seed} />
+    </View>
+  );
+}
 
 /**
- * Breathe with me: hold the balloon and breathe in while it fills, one, two, three, four. Let go
- * and breathe out while it shrinks, one, two, three, four. The narrator counts both. Four dots
- * show the count and four stars fill as she goes, so nothing needs reading. A calm corner to come
- * back to whenever she needs it.
+ * Breathe with me: blow out the birthday candles. She taps the flower and smells it while it grows,
+ * then blows while a candle flickers out. The narrator sets the slow pace, so there is no counting,
+ * nothing to hold and no way to get it wrong. Four candles, then a little party.
  */
 export default function Breathe() {
+  const { width, height } = useWindowDimensions();
   const [phase, setPhase] = useState<Phase>('ready');
-  const [count, setCount] = useState(0);
-  const [stars, setStars] = useState(0);
-  const live = useRef({ run: 0, holding: false, phase: 'ready' as Phase, reached: false });
-  const size = useSharedValue(SMALL);
+  const [out, setOut] = useState(0);
+  const run = useRef(0);
+  const bloom = useSharedValue(0);
   const nudge = useSharedValue(0);
   const reduceMotion = useReducedMotion();
   const { celebrate, overlay } = useCelebration();
-
-  const to = (p: Phase) => {
-    live.current.phase = p;
-    setPhase(p);
-  };
+  const cake = Math.min(width * 0.8, height * 0.32, 340);
+  const candle = cake * 0.24;
+  const flower = Math.min(width * 0.36, 150);
 
   useEffect(() => {
     speak(say.line('brIntro'));
-    const s = live.current;
+    const r = run;
     return () => {
-      s.run += 1;
+      r.current += 1;
     };
   }, []);
 
-  // The pointing hand bobs while the balloon waits to be held.
+  // The flower bobs gently while it waits to be tapped.
   useEffect(() => {
     if (phase !== 'ready' || reduceMotion) {
       cancelAnimation(nudge);
       nudge.set(0);
       return;
     }
-    nudge.set(withRepeat(withSequence(withTiming(-10, { duration: 600 }), withTiming(0, { duration: 600 })), -1));
+    nudge.set(withRepeat(withSequence(withTiming(-8, { duration: 700 }), withTiming(0, { duration: 700 })), -1));
   }, [phase, reduceMotion, nudge]);
 
-  /** Counts one to four with the narrator; the first count is the step's name. */
-  const countFour = async (id: number, first: 'brIn' | 'brOut') => {
-    for (let c = 1; c <= COUNTS; c++) {
-      if (live.current.run !== id) return false;
-      setCount(c);
-      speak(c === 1 ? say.line(first) : say.number(c));
-      await pause(COUNT_MS);
-    }
-    return live.current.run === id;
-  };
-
-  const breatheIn = async () => {
-    const s = live.current;
-    if (s.phase !== 'ready') return;
-    const id = ++s.run;
-    s.reached = false;
-    to('in');
-    size.set(withTiming(BIG, { duration: COUNT_MS * COUNTS, easing: Easing.inOut(Easing.sin) }));
-    if (!(await countFour(id, 'brIn'))) return;
-    s.reached = true;
-    to('full');
-    // Still holding a moment after four? Remind her to let go.
-    await pause(1200);
-    if (s.run === id && (s.phase as Phase) === 'full' && s.holding) speak(say.line('brLetGo'));
-  };
-
-  const breatheOut = async () => {
-    const s = live.current;
-    if (s.phase !== 'in' && s.phase !== 'full') return;
-    const id = ++s.run;
-    const counted = s.reached;
-    to('out');
-    size.set(withTiming(SMALL, { duration: COUNT_MS * COUNTS, easing: Easing.inOut(Easing.sin) }));
-    if (!(await countFour(id, 'brOut'))) return;
-    setCount(0);
-    if (!counted) {
-      to('ready');
+  const breathe = async () => {
+    if (phase !== 'ready') return;
+    const id = ++run.current;
+    setPhase('smell');
+    speak(say.line('brSmell'));
+    bloom.set(withTiming(1, { duration: SMELL_MS, easing: Easing.inOut(Easing.sin) }));
+    await pause(SMELL_MS + 300);
+    if (run.current !== id) return;
+    setPhase('blow');
+    speak(say.line('brBlow'));
+    bloom.set(withTiming(0, { duration: BLOW_MS, easing: Easing.inOut(Easing.sin) }));
+    await pause(BLOW_MS + 500);
+    if (run.current !== id) return;
+    const done = out + 1;
+    setOut(done);
+    if (done < CANDLES) {
+      setPhase('ready');
       return;
     }
-    const done = stars + 1;
-    setStars(done);
-    if (done < BREATHS) {
-      to('ready');
-      return;
-    }
+    setPhase('party');
     await celebrate(true);
     await speak(say.line('brDone'));
-    if (s.run !== id) return;
-    setStars(0);
-    to('ready');
+    if (run.current !== id) return;
+    await pause(800);
+    if (run.current !== id) return;
+    setOut(0);
+    setPhase('ready');
   };
 
-  const hold = Gesture.Pan()
-    .runOnJS(true)
-    .minDistance(0)
-    .onBegin(() => {
-      live.current.holding = true;
-      breatheIn();
-    })
-    .onFinalize(() => {
-      live.current.holding = false;
-      breatheOut();
-    });
-
-  const balloon = useAnimatedStyle(() => ({ transform: [{ scale: size.value }] }));
-  const hand = useAnimatedStyle(() => ({ transform: [{ translateY: nudge.value }] }));
-  const color = phase === 'out' ? OUT_COLOR : IN_COLOR;
+  const flowerStyle = useAnimatedStyle(() => ({ transform: [{ translateY: nudge.value }, { scale: 1 + bloom.value * 0.3 }] }));
+  const scentStyle = useAnimatedStyle(() => ({ opacity: bloom.value * 0.8, transform: [{ scale: 0.8 + bloom.value * 0.7 }] }));
 
   return (
-    <GameScreen title="Breathe with me" background="#E3F0FF" onRepeat={() => speak(say.line('brIntro'))}>
+    <GameScreen title="Breathe with me" background="#F3EAF2" onRepeat={() => speak(say.line('brIntro'))}>
       <View style={styles.body}>
-        <View style={styles.counter}>
-          {count > 0 ? (
-            <Animated.View key={`${phase}-${count}`} entering={ZoomIn.duration(200)}>
-              <Txt size={64} weight="heavy" color={color}>
-                {count}
-              </Txt>
-            </Animated.View>
-          ) : null}
-        </View>
-
-        <GestureDetector gesture={hold}>
-          <View accessible accessibilityRole="button" accessibilityLabel="Hold to breathe in. Let go to breathe out." style={styles.pad}>
-            <Animated.View style={balloon}>
-              <Pic name="balloon" size={220} />
-            </Animated.View>
+        <View style={{ width: cake, alignItems: 'center' }}>
+          <View style={[styles.candles, { width: cake * 0.62, marginBottom: -cake * 0.36 }]}>
+            {Array.from({ length: CANDLES }, (_, i) => (
+              <Candle key={i} color={CANDLE_COLORS[i]} lit={i >= out} blowing={phase === 'blow' && i === out} size={candle} seed={i + 5} />
+            ))}
           </View>
-        </GestureDetector>
-
-        <View style={styles.under}>
-          {phase === 'ready' ? (
-            <Animated.View style={hand} pointerEvents="none">
-              <Pic name="point up" size={64} />
-            </Animated.View>
-          ) : (
-            <View style={styles.dots}>
-              {Array.from({ length: COUNTS }, (_, i) => (
-                <View key={i} style={[styles.dot, { borderColor: color }, i < count && { backgroundColor: color }]} />
-              ))}
-            </View>
-          )}
+          <Pic name="cake-plain" size={cake} />
         </View>
 
-        <View style={styles.jar}>
-          {Array.from({ length: BREATHS }, (_, i) =>
-            i < stars ? (
-              <Animated.View key={i} entering={ZoomIn.springify()}>
-                <Pic name="star" size={44} />
-              </Animated.View>
-            ) : (
-              <View key={i} style={styles.slot} />
-            ),
-          )}
-        </View>
+        <Pressable
+          onPress={breathe}
+          disabled={phase !== 'ready'}
+          accessibilityRole="button"
+          accessibilityLabel="Smell the flower, then blow out a candle"
+          style={{ width: flower * 1.6, height: flower * 1.6, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View style={[styles.scent, { width: flower * 1.4, height: flower * 1.4, borderRadius: flower }, scentStyle]} />
+          <Animated.View style={flowerStyle}>
+            <Pic name="flower" size={flower} />
+          </Animated.View>
+        </Pressable>
       </View>
+      {phase === 'party' ? <Animated.View entering={FadeIn} pointerEvents="none" style={StyleSheet.absoluteFill} /> : null}
       {overlay}
     </GameScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, alignItems: 'center', justifyContent: 'space-around', padding: Spacing.md },
-  counter: { height: 84, justifyContent: 'center' },
-  pad: { width: 300, height: 300, borderRadius: 150, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.55)' },
-  under: { height: 72, justifyContent: 'center' },
-  dots: { flexDirection: 'row', gap: Spacing.md },
-  dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 4, backgroundColor: 'transparent' },
-  jar: { flexDirection: 'row', gap: Spacing.sm, padding: Spacing.md, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.75)', ...cardShadow },
-  slot: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, borderStyle: 'dashed', borderColor: '#B9C9E8' },
+  body: { flex: 1, alignItems: 'center', justifyContent: 'space-evenly', padding: 16 },
+  candles: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', zIndex: 1 },
+  flame: { flex: 1, backgroundColor: '#F6B23C', borderWidth: 2, borderColor: '#B5651D', alignItems: 'center', justifyContent: 'flex-end', paddingBottom: '18%' },
+  flameCore: { width: '45%', height: '45%', borderRadius: 99, backgroundColor: '#FFF1B8' },
+  glow: { position: 'absolute', left: '-60%', right: '-60%', top: '-30%', bottom: '-30%', backgroundColor: 'rgba(255, 214, 120, 0.35)' },
+  smoke: { position: 'absolute', backgroundColor: '#B8AFAA' },
+  scent: { position: 'absolute', backgroundColor: 'rgba(255, 190, 215, 0.45)' },
 });
 
 export { GameError as ErrorBoundary } from '@/components/game-error';

@@ -9,10 +9,12 @@ import Animated, { ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSeq
 import { Bouncy } from '@/components/bouncy';
 import { useCelebration } from '@/components/celebration';
 import { GameScreen } from '@/components/game-screen';
+import { INK, PaintedBox } from '@/components/painted';
+import { Shape } from '@/components/shape';
 import { Pic } from '@/components/pic';
 import { TouchPad } from '@/components/touch-pad';
 import { Txt } from '@/components/txt';
-import { Colors, Spacing, cardShadow } from '@/constants/theme';
+import { Colors, Spacing, cardShadow, shade } from '@/constants/theme';
 import type { SfxName } from '@/content/audio-files';
 import { SONGS, XYLOPHONE, say, type Song } from '@/content/learning';
 import { pause, playSfx, prepare, prepareSfx, speak, stopSpeaking } from '@/lib/audio';
@@ -62,24 +64,29 @@ function Drum({ cx, top, bottom, rx, ry, shell, rim, lit }: { cx: number; top: n
   return (
     <Group>
       <Oval x={cx - rx} y={bottom - ry} width={rx * 2} height={ry * 2} color={rim} />
+      <Oval x={cx - rx} y={bottom - ry} width={rx * 2} height={ry * 2} color={INK} style="stroke" strokeWidth={0.6} />
       <Rect x={cx - rx} y={top} width={rx * 2} height={bottom - top} color={shell} />
       <Rect x={cx - rx} y={top + (bottom - top) * 0.15} width={rx * 2} height={0.8} color="rgba(255,255,255,0.35)" />
-      <Oval x={cx - rx} y={top - ry} width={rx * 2} height={ry * 2} color={lit ? '#FFF6C2' : '#F4F1EA'} />
-      <Oval x={cx - rx} y={top - ry} width={rx * 2} height={ry * 2} color={rim} style="stroke" strokeWidth={0.9} />
+      <Line p1={vec(cx - rx, top)} p2={vec(cx - rx, bottom)} color={INK} strokeWidth={0.6} />
+      <Line p1={vec(cx + rx, top)} p2={vec(cx + rx, bottom)} color={INK} strokeWidth={0.6} />
+      <Oval x={cx - rx} y={top - ry} width={rx * 2} height={ry * 2} color={lit ? '#FFF1C2' : '#F6EEDC'} />
+      <Oval x={cx - rx} y={top - ry} width={rx * 2} height={ry * 2} color={INK} style="stroke" strokeWidth={0.6} />
     </Group>
   );
 }
 
 /** A cymbal on its stand, seen nearly edge-on. */
 function Cymbal({ cx, y, rx, lit, double }: { cx: number; y: number; rx: number; lit: boolean; double?: boolean }) {
-  const color = lit ? '#FFF1A6' : '#F2C84B';
+  const color = lit ? '#FFF1A6' : '#E2B85A';
   return (
     <Group>
-      <Line p1={vec(cx, y)} p2={vec(cx, FLOOR)} color="#8E8AA0" strokeWidth={0.9} />
-      <Line p1={vec(cx, FLOOR)} p2={vec(cx - 5, FLOOR + 1.5)} color="#8E8AA0" strokeWidth={0.9} />
-      <Line p1={vec(cx, FLOOR)} p2={vec(cx + 5, FLOOR + 1.5)} color="#8E8AA0" strokeWidth={0.9} />
-      {double && <Oval x={cx - rx} y={y + 1.6} width={rx * 2} height={3.2} color="#D9A82A" />}
+      <Line p1={vec(cx, y)} p2={vec(cx, FLOOR)} color="#7D6E62" strokeWidth={0.9} />
+      <Line p1={vec(cx, FLOOR)} p2={vec(cx - 5, FLOOR + 1.5)} color="#7D6E62" strokeWidth={0.9} />
+      <Line p1={vec(cx, FLOOR)} p2={vec(cx + 5, FLOOR + 1.5)} color="#7D6E62" strokeWidth={0.9} />
+      {double && <Oval x={cx - rx} y={y + 1.6} width={rx * 2} height={3.2} color="#C9993A" />}
+      {double && <Oval x={cx - rx} y={y + 1.6} width={rx * 2} height={3.2} color={INK} style="stroke" strokeWidth={0.5} />}
       <Oval x={cx - rx} y={y - 1.6} width={rx * 2} height={3.2} color={color} />
+      <Oval x={cx - rx} y={y - 1.6} width={rx * 2} height={3.2} color={INK} style="stroke" strokeWidth={0.5} />
       <Oval x={cx - rx * 0.22} y={y - 2.2} width={rx * 0.44} height={2.2} color="#C8961E" />
     </Group>
   );
@@ -103,24 +110,25 @@ function Drums({ width, height }: { width: number; height: number }) {
             <Cymbal cx={86} y={14} rx={14} lit={isLit('crash')} />
             <Cymbal cx={13} y={24} rx={11} lit={isLit('hihat')} double />
             {/* Toms mounted on the bass drum. */}
-            <Line p1={vec(40, 36)} p2={vec(46, 42)} color="#8E8AA0" strokeWidth={1.2} />
-            <Line p1={vec(60, 36)} p2={vec(54, 42)} color="#8E8AA0" strokeWidth={1.2} />
-            <Drum cx={40} top={26} bottom={36} rx={8} ry={2.8} shell="#4D9DE0" rim="#2A6DB0" lit={isLit('High tom')} />
-            <Drum cx={60} top={26} bottom={36} rx={8} ry={2.8} shell="#4D9DE0" rim="#2A6DB0" lit={isLit('Middle tom')} />
+            <Line p1={vec(40, 36)} p2={vec(46, 42)} color="#7D6E62" strokeWidth={1.2} />
+            <Line p1={vec(60, 36)} p2={vec(54, 42)} color="#7D6E62" strokeWidth={1.2} />
+            <Drum cx={40} top={26} bottom={36} rx={8} ry={2.8} shell="#7FA7C9" rim="#56809F" lit={isLit('High tom')} />
+            <Drum cx={60} top={26} bottom={36} rx={8} ry={2.8} shell="#7FA7C9" rim="#56809F" lit={isLit('Middle tom')} />
             {/* Bass drum, facing out, with a big star on its front. */}
-            <Line p1={vec(40, 60)} p2={vec(37, FLOOR + 1)} color="#8E8AA0" strokeWidth={1.2} />
-            <Line p1={vec(60, 60)} p2={vec(63, FLOOR + 1)} color="#8E8AA0" strokeWidth={1.2} />
-            <Circle cx={50} cy={49} r={13.5} color="#F2545B" />
-            <Circle cx={50} cy={49} r={11} color={isLit('kick') ? '#FFF6C2' : '#FBEFEF'} />
-            <Circle cx={50} cy={49} r={11} color="#B8323A" style="stroke" strokeWidth={0.8} />
+            <Line p1={vec(40, 60)} p2={vec(37, FLOOR + 1)} color="#7D6E62" strokeWidth={1.2} />
+            <Line p1={vec(60, 60)} p2={vec(63, FLOOR + 1)} color="#7D6E62" strokeWidth={1.2} />
+            <Circle cx={50} cy={49} r={13.5} color="#C8605A" />
+            <Circle cx={50} cy={49} r={13.5} color={INK} style="stroke" strokeWidth={0.7} />
+            <Circle cx={50} cy={49} r={11} color={isLit('kick') ? '#FFF1C2' : '#F6EEDC'} />
+            <Circle cx={50} cy={49} r={11} color={INK} style="stroke" strokeWidth={0.6} />
             {/* Snare on its stand, front left. */}
-            <Line p1={vec(26, 50)} p2={vec(21, FLOOR + 1)} color="#8E8AA0" strokeWidth={0.9} />
-            <Line p1={vec(26, 50)} p2={vec(31, FLOOR + 1)} color="#8E8AA0" strokeWidth={0.9} />
-            <Drum cx={26} top={44} bottom={50} rx={9} ry={3} shell="#D8DCE8" rim="#9EA4B8" lit={isLit('Snare drum')} />
+            <Line p1={vec(26, 50)} p2={vec(21, FLOOR + 1)} color="#7D6E62" strokeWidth={0.9} />
+            <Line p1={vec(26, 50)} p2={vec(31, FLOOR + 1)} color="#7D6E62" strokeWidth={0.9} />
+            <Drum cx={26} top={44} bottom={50} rx={9} ry={3} shell="#E2D6C2" rim="#B39E82" lit={isLit('Snare drum')} />
             {/* Floor tom on its legs, front right. */}
-            <Line p1={vec(67, 56)} p2={vec(66, FLOOR + 1)} color="#8E8AA0" strokeWidth={0.9} />
-            <Line p1={vec(81, 56)} p2={vec(82, FLOOR + 1)} color="#8E8AA0" strokeWidth={0.9} />
-            <Drum cx={74} top={43} bottom={57} rx={9.5} ry={3.2} shell="#9B6DE3" rim="#6A43B0" lit={isLit('Floor tom')} />
+            <Line p1={vec(67, 56)} p2={vec(66, FLOOR + 1)} color="#7D6E62" strokeWidth={0.9} />
+            <Line p1={vec(81, 56)} p2={vec(82, FLOOR + 1)} color="#7D6E62" strokeWidth={0.9} />
+            <Drum cx={74} top={43} bottom={57} rx={9.5} ry={3.2} shell="#A890C8" rim="#7C639E" lit={isLit('Floor tom')} />
           </Group>
         </Canvas>
         <Pic name="star" size={scale * 11} style={{ position: 'absolute', left: (50 - 5.5) * scale, top: (49 - 5.5) * scale }} />
@@ -168,7 +176,10 @@ function Piano({ width, height }: { width: number; height: number }) {
             key={note}
             label={`Piano key ${i + 1}`}
             onTouch={() => play(note)}
-            style={[styles.whiteKey, { width: keyWidth, height: keyHeight }, isLit(String(note)) && styles.whiteKeyLit]}>
+            style={[styles.whiteKey, { width: keyWidth, height: keyHeight }]}>
+            <View style={StyleSheet.absoluteFill}>
+              <PaintedBox width={keyWidth} height={keyHeight} radius={10} color={isLit(String(note)) ? '#FFE9A8' : '#FBF4E4'} seed={i + 3} />
+            </View>
             <View style={[styles.keyDot, { backgroundColor: KEY_DOTS[i] }]} />
           </TouchPad>
         ))}
@@ -177,12 +188,11 @@ function Piano({ width, height }: { width: number; height: number }) {
             key={note}
             label={`Black piano key ${after + 1}`}
             onTouch={() => play(note)}
-            style={[
-              styles.blackKey,
-              { left: keyWidth * (after + 1) - keyWidth * 0.3, width: keyWidth * 0.6, height: keyHeight * 0.6 },
-              isLit(String(note)) && styles.blackKeyLit,
-            ]}
-          />
+            style={[styles.blackKey, { left: keyWidth * (after + 1) - keyWidth * 0.3, width: keyWidth * 0.6, height: keyHeight * 0.6 }]}>
+            <View style={StyleSheet.absoluteFill}>
+              <PaintedBox width={keyWidth * 0.6} height={keyHeight * 0.6} radius={8} color={isLit(String(note)) ? '#8E7BB5' : '#4E4540'} seed={note + 20} />
+            </View>
+          </TouchPad>
         ))}
       </View>
     </View>
@@ -232,7 +242,12 @@ function Guitar({ width, height }: { width: number; height: number }) {
     <View style={styles.guitarWrap}>
       <GestureDetector gesture={strings}>
         <View accessible accessibilityRole="button" accessibilityLabel="Guitar strings: swipe to strum" style={[styles.guitar, { width: boxWidth, height: boxHeight }]}>
-          <View style={[styles.soundHole, { width: boxHeight * 0.5, height: boxHeight * 0.5, borderRadius: boxHeight * 0.25, left: boxWidth * 0.32, top: boxHeight * 0.25 }]} />
+          <View style={StyleSheet.absoluteFill}>
+            <PaintedBox width={boxWidth} height={boxHeight} radius={40} color="#D9A066" seed={31} />
+          </View>
+          <View style={{ position: 'absolute', left: boxWidth * 0.32, top: boxHeight * 0.25 }}>
+            <Shape shape="circle" color="#5A3A22" size={boxHeight * 0.5} />
+          </View>
           {ys.map((y, i) => (
             <View
               key={i}
@@ -287,7 +302,10 @@ function Xylophone({ width, height, lit, glow, onTap }: { width: number; height:
           <TouchPad
             label={`Note ${bar.note}`}
             onTouch={() => onTap(i)}
-            style={[styles.bar, { width: barWidth, height: tallest * (1 - i * 0.06), backgroundColor: bar.color }, lit === i && styles.barLit]}>
+            style={[styles.bar, { width: barWidth, height: tallest * (1 - i * 0.06) }, lit === i && styles.barLit]}>
+            <View style={StyleSheet.absoluteFill}>
+              <PaintedBox width={barWidth} height={tallest * (1 - i * 0.06)} radius={14} color={lit === i ? shade(bar.color, 0.35) : bar.color} seed={i + 40} />
+            </View>
             {glow === i && <Glow />}
             <View style={styles.peg} />
             <View style={styles.peg} />
@@ -493,21 +511,18 @@ const styles = StyleSheet.create({
   tab: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: Colors.white, ...cardShadow },
   tabOn: { backgroundColor: '#E85D9C' },
   xylophone: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: Spacing.md },
-  bar: { borderRadius: 14, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14, ...cardShadow },
-  barLit: { borderWidth: 4, borderColor: Colors.white },
+  bar: { borderRadius: 14, alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 },
+  barLit: { transform: [{ scale: 1.04 }] },
   glow: { ...StyleSheet.absoluteFill, borderRadius: 14, borderWidth: 6, borderColor: Colors.white, backgroundColor: 'rgba(255,255,255,0.35)' },
-  peg: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.7)' },
+  peg: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#E2C27A', borderWidth: 1.5, borderColor: INK },
   kitWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   pianoWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  piano: { flexDirection: 'row', borderRadius: 16, overflow: 'hidden', backgroundColor: '#3B2A5C', padding: 0, ...cardShadow },
-  whiteKey: { backgroundColor: Colors.white, borderRightWidth: 2, borderColor: '#D9D4E8', borderBottomLeftRadius: 10, borderBottomRightRadius: 10, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 14 },
-  whiteKeyLit: { backgroundColor: '#FFF3B0' },
-  keyDot: { width: 18, height: 18, borderRadius: 9 },
-  blackKey: { position: 'absolute', top: 0, backgroundColor: '#2B2140', borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
-  blackKeyLit: { backgroundColor: '#7A5BC0' },
+  piano: { flexDirection: 'row', borderRadius: 16 },
+  whiteKey: { alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 18 },
+  keyDot: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: INK },
+  blackKey: { position: 'absolute', top: 0 },
   guitarWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  guitar: { backgroundColor: '#E2A25C', borderRadius: 40, borderWidth: 8, borderColor: '#A8632A', overflow: 'hidden', ...cardShadow },
-  soundHole: { position: 'absolute', backgroundColor: '#4A2C14', borderWidth: 8, borderColor: '#C98340' },
+  guitar: { borderRadius: 40 },
   string: { position: 'absolute', left: 0, right: 0, borderRadius: 3 },
   stringLit: { backgroundColor: '#FFF3B0', transform: [{ scaleY: 1.8 }] },
   songList: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg },

@@ -19,7 +19,7 @@ const SITE = 'https://pdavies88.github.io/haileys-learning-land';
 
 const CREDITS = [
   { what: 'Pictures', who: 'Hand-drawn style art generated with FLUX 3 Image Klein (FLUX Kommunity License) and FLUX.1 [schnell] (Apache License 2.0) by Black Forest Labs.' },
-  { what: 'Coloring pages', who: 'Traced from Noto Emoji by Google, Apache License 2.0.' },
+  { what: 'Coloring pages', who: 'Hand-drawn line art generated with FLUX 3 Image Klein by Black Forest Labs (FLUX Kommunity License).' },
   { what: 'Sound effects and jingles', who: 'Kenney (kenney.nl), Creative Commons CC0.' },
   { what: 'Music', who: 'Schumann, Kinderszenen, recorded by Musopen (public domain). Bach, Goldberg Aria, played by Kimiko Ishizaka (CC0).' },
   { what: 'Voice', who: 'Generated with the open-source Qwen3-TTS model by Alibaba Cloud, Apache License 2.0.' },

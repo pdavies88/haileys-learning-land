@@ -1,8 +1,9 @@
 """Generates storybook art candidates on this Mac with FLUX 3 Image Klein through mflux.
 
-    .art-gen/bin/python scripts/generate_art.py OUT_DIR [name ...] [--seeds 11 23]
+    .art-gen/bin/python scripts/generate_art.py OUT_DIR [name ...] [--subjects FILE] [--seeds 11 23]
 
-For each name (a key in assets/storybook/subjects.json; all of them if none are given), it makes one
+For each name (a key in assets/storybook/subjects.json, or in --subjects FILE; all of them if none are
+given), it makes one
 candidate per seed as OUT_DIR/<name>@<seed>.png, then a contact sheet OUT_DIR/sheet.png to choose
 from. Copy the chosen candidate into assets/storybook/<name>.png and run `npm run apply:art`.
 
@@ -23,13 +24,25 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-SUBJECTS = json.loads((ROOT / "assets" / "storybook" / "subjects.json").read_text())
-SUBJECTS.pop("_comment", None)
+SUBJECTS: dict = {}
+
+
+def load_subjects(path: Path) -> None:
+    SUBJECTS.clear()
+    SUBJECTS.update(json.loads(path.read_text()))
+    SUBJECTS.pop("_comment", None)
+
 
 STYLE = (
     "for a classic children's picture book. Hand-drawn with a warm dark-brown ink outline, soft watercolour "
     "and coloured-pencil texture, natural slightly muted colours, simple rounded chunky shapes, gentle and "
     "friendly. Centred on a plain flat solid magenta background (#FF00FF), no shadow, no text, no border."
+)
+# Colouring pages: clean line art on white, traced into vector outlines by scripts/trace_lineart.py.
+LINEART = (
+    "drawn as a simple colouring-book page for a young child: clean, smooth, bold even outlines only, big simple "
+    "shapes that are easy to colour in, no shading, no grey, no hatching, no filled black areas, no texture, no "
+    "background scenery, black lines on plain white paper, centred, no text, no border"
 )
 FACE = "with a small, kind smile and simple dot eyes"
 FOX = (
@@ -40,6 +53,9 @@ FOX = (
 
 def prompt_for(name: str) -> str:
     item = SUBJECTS[name]
+    if item.get("style") == "lineart":
+        face = ", with a friendly face" if item.get("kind") == "creature" else ""
+        return f"{item['subject'][0].upper()}{item['subject'][1:]}{face}, {LINEART}"
     if item.get("kind") == "fox":
         return f"{FOX}, {item['subject']}, {STYLE}"
     face = f", {FACE}" if item.get("kind") == "creature" else ""
@@ -64,6 +80,12 @@ def contact_sheet(out_dir: Path, names: list[str], seeds: list[int]) -> None:
 def main() -> None:
     args = sys.argv[1:]
     seeds = [11, 23]
+    subjects = ROOT / "assets" / "storybook" / "subjects.json"
+    if "--subjects" in args:
+        i = args.index("--subjects")
+        subjects = Path(args[i + 1])
+        args = args[:i] + args[i + 2 :]
+    load_subjects(subjects)
     if "--seeds" in args:
         i = args.index("--seeds")
         seeds = [int(s) for s in args[i + 1 :]]

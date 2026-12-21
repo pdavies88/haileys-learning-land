@@ -80,7 +80,7 @@ function ColoringPage({ name, width, height }: { name: string; width: number; he
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
       <Group transform={[{ translateX: (width - fit) / 2 }, { translateY: (height - fit) / 2 }, { scale }]}>
-        <Path path={outlinePaths.get(name)!} color="#2B2B3A" />
+        <Path path={outlinePaths.get(name)!} color="#4A3426" />
       </Group>
     </Canvas>
   );

@@ -54,3 +54,6 @@ example
 
 # Image model venv (FLUX via mflux) for generating storybook art
 .art-gen
+
+# Python bytecode from the art scripts
+__pycache__/

@@ -18,7 +18,7 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 
-def cutout(src: str, dst: str, cut_gaps: bool = False) -> int:
+def cutout(src: str, dst: str, cut_gaps: bool = False, square: bool = True, edge_key: bool = False) -> int:
     """Returns how many enclosed gaps were made transparent."""
     removed = 0
     im = Image.open(src).convert("RGBA")
@@ -34,6 +34,14 @@ def cutout(src: str, dst: str, cut_gaps: bool = False) -> int:
             spread = np.percentile(np.sqrt(((border - key) ** 2).sum(axis=1)), 98)
             distance = np.sqrt(((rgb - key) ** 2).sum(axis=2))
             alpha = np.clip((distance - spread * 1.1) / 45, 0, 1)
+            if edge_key:
+                # For pink subjects: only background joined to the edge of the picture is removed, so
+                # pink inside the drawing (a tulip, a dress) stays solid.
+                labels, _ = ndimage.label(alpha < 0.5)
+                edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+                outside = np.isin(labels, edge[edge > 0])
+                near = ndimage.binary_dilation(outside, iterations=2)
+                alpha = np.where(near, alpha, 1.0)
             spill = np.clip((rgb[..., 0] + rgb[..., 2]) / 2 - rgb[..., 1] - 25, 0, None) * (1 - alpha)
             fixed = rgb.astype(np.float32)
             fixed[..., 0] -= spill * 0.6
@@ -61,14 +69,18 @@ def cutout(src: str, dst: str, cut_gaps: bool = False) -> int:
     box = im.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
     if box:
         im = im.crop(box)
+    if not square:
+        # Trimmed tight to the subject, keeping its own shape (I spy draws each thing at its true width).
+        im.save(dst)
+        return removed
     side = int(max(im.size) * 1.08)
-    square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    square.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)
-    square.save(dst)
+    padded = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    padded.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)
+    padded.save(dst)
     return removed
 
 
 if __name__ == "__main__":
-    gaps = cutout(sys.argv[1], sys.argv[2], cut_gaps="--cut-gaps" in sys.argv)
+    gaps = cutout(sys.argv[1], sys.argv[2], cut_gaps="--cut-gaps" in sys.argv, square="--no-square" not in sys.argv, edge_key="--edge-key" in sys.argv)
     if gaps:
         print(f"  {sys.argv[1].rsplit('/', 1)[-1]}: {gaps} enclosed gap(s) made transparent")

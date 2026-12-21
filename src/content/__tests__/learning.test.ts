@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { SPEECH_FILES } from '../audio-files';
+import { STORYBOOK_FILES } from '../storybook-files';
 import coloring from '../coloring.json';
 import pictures from '../pictures.json';
 import stories from '../stories.json';
@@ -9,7 +10,8 @@ import {
   SOUND_PICTURES, STORY_FRIENDS, STORY_HEROES, STORY_OBJECTS, STORY_PLACES, say, spokenLines,
 } from '../learning';
 
-const known = new Set(Object.keys(pictures));
+// Pictures with an emoji fallback, plus storybook-only pictures (assets/storybook-app/).
+const known = new Set([...Object.keys(pictures), ...Object.keys(STORYBOOK_FILES)]);
 
 describe('content', () => {
   it('only uses pictures that exist', () => {

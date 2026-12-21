@@ -1,0 +1,503 @@
+{
+  "_comment": "Colouring pages for the art studio, drawn as clean line art and traced by scripts/trace_lineart.py.",
+  "kitty": {
+    "subject": "a kitten",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "puppy dog": {
+    "subject": "a puppy dog",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "bunny": {
+    "subject": "a bunny",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "pig": {
+    "subject": "a pig",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "cow": {
+    "subject": "a cow",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "horse": {
+    "subject": "a horse",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "sheep": {
+    "subject": "a sheep",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "chick": {
+    "subject": "a chick",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "lion": {
+    "subject": "a lion",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "tiger": {
+    "subject": "a tiger",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "elephant": {
+    "subject": "an elephant",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "giraffe": {
+    "subject": "a giraffe",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "monkey": {
+    "subject": "a monkey",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "bear": {
+    "subject": "a bear",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "panda": {
+    "subject": "a panda",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "koala": {
+    "subject": "a koala",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "fox": {
+    "subject": "a fox",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "hedgehog": {
+    "subject": "a hedgehog",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "owl": {
+    "subject": "an owl",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "penguin": {
+    "subject": "a penguin",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "flamingo": {
+    "subject": "a flamingo",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "swan": {
+    "subject": "a swan",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "snail": {
+    "subject": "a snail",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "ladybug": {
+    "subject": "a cute ladybug seen from above with round spots on its back, six little legs and two antennae",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "bee": {
+    "subject": "a bee",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "butterfly": {
+    "subject": "a butterfly",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "turtle": {
+    "subject": "a turtle",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "frog": {
+    "subject": "a frog",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "dinosaur": {
+    "subject": "a dinosaur",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "t-rex": {
+    "subject": "a friendly T. rex dinosaur",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "fish": {
+    "subject": "a fish",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "puffer fish": {
+    "subject": "a round puffer fish with small spikes, big eyes and little fins",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "dolphin": {
+    "subject": "a dolphin",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "whale": {
+    "subject": "a whale",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "shark": {
+    "subject": "a shark",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "octopus": {
+    "subject": "an octopus",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "crab": {
+    "subject": "a crab",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "lobster": {
+    "subject": "a lobster",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "squid": {
+    "subject": "a squid",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "seal": {
+    "subject": "a seal",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "jellyfish": {
+    "subject": "a jellyfish",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "shell": {
+    "subject": "a scallop seashell with ridges fanning out from the bottom",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "sailboat": {
+    "subject": "a sailboat",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "unicorn": {
+    "subject": "an unicorn",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "princess": {
+    "subject": "a princess",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "prince": {
+    "subject": "a prince",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "fairy": {
+    "subject": "a fairy",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "mermaid": {
+    "subject": "a mermaid",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "wizard": {
+    "subject": "a wizard",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "castle": {
+    "subject": "a castle",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "crown": {
+    "subject": "a crown",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "magic wand": {
+    "subject": "a magic wand with a star",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "rainbow": {
+    "subject": "a rainbow arc of five curved bands with a fluffy cloud at each end, outlines only, no colour",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "gem": {
+    "subject": "a sparkling gem",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "ghost": {
+    "subject": "a ghost",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "robot": {
+    "subject": "a robot",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "carousel horse": {
+    "subject": "a carousel horse on a pole",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "moon": {
+    "subject": "a smiling crescent moon with a few small stars around it",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "smiling sun": {
+    "subject": "a smiling sun",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "ice cream sundae": {
+    "subject": "an ice cream sundae in a glass",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "ice cream cone": {
+    "subject": "an ice cream cone",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "cupcake": {
+    "subject": "a cupcake",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "birthday cake": {
+    "subject": "a birthday cake with candles",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "donut": {
+    "subject": "a donut",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "lollipop": {
+    "subject": "a lollipop",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "pizza": {
+    "subject": "a pizza",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "burger": {
+    "subject": "a burger",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "fries": {
+    "subject": "french fries in a carton",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "watermelon": {
+    "subject": "a watermelon",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "strawberry": {
+    "subject": "a strawberry",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "pineapple": {
+    "subject": "a pineapple",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "apple": {
+    "subject": "an apple",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "banana": {
+    "subject": "a banana",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "cherries": {
+    "subject": "two cherries",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "pancakes": {
+    "subject": "a stack of pancakes",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "popcorn": {
+    "subject": "a box of popcorn",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "tulip": {
+    "subject": "a tulip",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "sunflower": {
+    "subject": "a sunflower",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "hibiscus": {
+    "subject": "a hibiscus",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "daisy": {
+    "subject": "a daisy",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "tree": {
+    "subject": "a tree",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "palm tree": {
+    "subject": "a palm tree",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "cactus": {
+    "subject": "a cactus",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "mushroom": {
+    "subject": "a mushroom",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "four leaf clover": {
+    "subject": "a four-leaf clover",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "snowman": {
+    "subject": "a snowman",
+    "style": "lineart",
+    "kind": "creature"
+  },
+  "house": {
+    "subject": "a house",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "tent": {
+    "subject": "a tent",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "car": {
+    "subject": "a car",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "bus": {
+    "subject": "a bus",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "fire truck": {
+    "subject": "a fire truck",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "police car": {
+    "subject": "a cute cartoon police car with a light on the roof, no writing or letters on it",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "ambulance": {
+    "subject": "an ambulance",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "tractor": {
+    "subject": "a tractor",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "train": {
+    "subject": "a train",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "airplane": {
+    "subject": "an airplane",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "helicopter": {
+    "subject": "a helicopter",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "rocket": {
+    "subject": "a rocket",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "ship": {
+    "subject": "a ship",
+    "style": "lineart",
+    "kind": "thing"
+  },
+  "flying saucer": {
+    "subject": "a flying saucer",
+    "style": "lineart",
+    "kind": "thing"
+  }
+}

@@ -340,7 +340,8 @@
     "kind": "creature"
   },
   "tree": {
-    "subject": "a round leafy green tree"
+    "subject": "a round leafy green tree",
+    "cutGaps": true
   },
   "turtle": {
     "subject": "a turtle",
@@ -626,5 +627,33 @@
   },
   "undo": {
     "subject": "a thick curved arrow pointing back to the left"
+  },
+  "lettuce": {
+    "subject": "a fresh green lettuce"
+  },
+  "chocolate": {
+    "subject": "a small pile of chocolate chips"
+  },
+  "pumpkin": {
+    "subject": "a round orange pumpkin"
+  },
+  "sandwich": {
+    "subject": "a cheese, tomato and lettuce sandwich"
+  },
+  "muffin": {
+    "subject": "a blueberry muffin"
+  },
+  "pasta": {
+    "subject": "a bowl of spaghetti with tomato sauce and cheese"
+  },
+  "pie": {
+    "subject": "a pumpkin pie with one slice cut"
+  },
+  "cake-plain": {
+    "subject": "a round birthday cake with pink icing and no candles, seen from the side",
+    "edgeKey": true
+  },
+  "oven": {
+    "subject": "a little kitchen oven with a warm glowing window"
   }
 }

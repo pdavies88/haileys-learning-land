@@ -25,6 +25,8 @@ const pictureSlugs = new Set(Object.keys(pictures).map(slug));
 // because a white face looks the same to the cutout. Magenta-background art needs no list.
 const subjects = JSON.parse(readFileSync(join(root, 'assets', 'storybook', 'subjects.json'), 'utf8'));
 const cutGaps = new Set(Object.entries(subjects).filter(([, v]) => v && v.cutGaps).map(([k]) => k));
+// Pink subjects on the pink key: only background joined to the picture's edge is removed.
+const edgeKey = new Set(Object.entries(subjects).filter(([, v]) => v && v.edgeKey).map(([k]) => k));
 
 const python = join(root, '.art-venv', 'bin', 'python');
 
@@ -35,7 +37,7 @@ const python = join(root, '.art-venv', 'bin', 'python');
 function fit(from, to, size) {
   const square = `${to}.square.png`;
   const name = from.split('/').pop().replace(ART, '').toLowerCase();
-  execFileSync(python, [join(root, 'scripts', 'cutout.py'), from, square, ...(cutGaps.has(name) ? ['--cut-gaps'] : [])], { stdio: 'inherit' });
+  execFileSync(python, [join(root, 'scripts', 'cutout.py'), from, square, ...(cutGaps.has(name) ? ['--cut-gaps'] : []), ...(edgeKey.has(name) ? ['--edge-key'] : [])], { stdio: 'inherit' });
   execFileSync('sips', ['-s', 'format', 'png', '-Z', String(size), square, '--out', to], { stdio: 'ignore' });
   unlinkSync(square);
 }

@@ -1,8 +1,8 @@
 /* eslint-disable react-hooks/refs -- the flagged code runs in finger handlers handed to a
  gesture builder, not during render. The component opts out of React Compiler with 'use no memo'. */
-import { Canvas, LinearGradient, Oval, Path as SkiaPath, Skia, vec } from '@shopify/react-native-skia';
+import { Canvas, DashPathEffect, Path as SkiaPath, Skia } from '@shopify/react-native-skia';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   BounceIn,
@@ -23,10 +23,11 @@ import { Bouncy } from '@/components/bouncy';
 import { useCelebration } from '@/components/celebration';
 import { Draggable } from '@/components/draggable';
 import { GameScreen } from '@/components/game-screen';
+import { INK, Painted } from '@/components/painted';
 import { Pic } from '@/components/pic';
 import { TouchPad } from '@/components/touch-pad';
 import { Txt } from '@/components/txt';
-import { Colors, Radius, Spacing, cardShadow, raised } from '@/constants/theme';
+import { Colors, Radius, Spacing, cardShadow, mix, raised } from '@/constants/theme';
 import { CHEF_MAX, CHEF_MIN, COLORS, PANTRY, RECIPES, SORT_FRUIT, say, type ChefStep } from '@/content/learning';
 import { useDropTargets } from '@/hooks/use-drop-targets';
 import { useLock } from '@/hooks/use-lock';
@@ -34,8 +35,9 @@ import { pause, playSfx, speak, speakAfter } from '@/lib/audio';
 import { randomInt, sample, shuffle } from '@/lib/random';
 
 type Recipe = (typeof RECIPES)[number];
+/** The picture on each step's chip; an "add" step shows its ingredient. */
+const STEP_PICTURE: Partial<Record<ChefStep['kind'], string>> = { stir: 'spoon', bake: 'oven', sort: 'plate' };
 type AddChefStep = Extract<ChefStep, { kind: 'add' }>;
-const ORDER = ['First', 'Next', 'Last'];
 const MAX_LEVEL = 2;
 const colorHex = (name: string) => COLORS.find((c) => c.name === name)!.hex;
 
@@ -210,50 +212,9 @@ function Wiggle({ times, children }: { times: number; children: ReactNode }) {
 }
 
 /**
- * An empty mixing bowl seen from the side, drawn in two layers so the spoon can dip inside it: the
- * rim and batter go behind the spoon, the front of the bowl goes in front of it.
- */
-function MixingBowl({ box, swirl, children }: { box: number; swirl: number; children: ReactNode }) {
-  const cx = box / 2;
-  const rimY = box * 0.4;
-  const rx = box * 0.42;
-  const ry = box * 0.13;
-  const depth = box * 0.4;
-  const rim = Skia.XYWHRect(cx - rx, rimY - ry, rx * 2, ry * 2);
-  const batter = Skia.XYWHRect(cx - rx + 8, rimY - ry + 6, rx * 2 - 16, ry * 2 - 12);
-  const streak = Skia.XYWHRect(cx - rx * 0.55, rimY - ry * 0.45, rx * 1.1, ry * 0.9);
-  // The batter swirls round as she stirs.
-  const swirls = Skia.PathBuilder.Make().addArc(streak, swirl, 70).addArc(streak, swirl + 180, 70).build();
-  const front = Skia.PathBuilder.Make()
-    .moveTo(cx + rx, rimY)
-    .arcToOval(rim, 0, 180, false)
-    .cubicTo(cx - rx, rimY + depth * 0.6, cx - rx * 0.7, rimY + depth, cx - rx * 0.45, rimY + depth)
-    .lineTo(cx + rx * 0.45, rimY + depth)
-    .cubicTo(cx + rx * 0.7, rimY + depth, cx + rx, rimY + depth * 0.6, cx + rx, rimY)
-    .close()
-    .build();
-  const lip = Skia.PathBuilder.Make().addArc(rim, 0, 180).build();
-  return (
-    <View style={{ width: box, height: box }}>
-      <Canvas style={StyleSheet.absoluteFill}>
-        <Oval rect={rim} color="#3F6FD8" />
-        <Oval rect={batter} color="#FFE2A6" />
-        <SkiaPath path={swirls} color="rgba(255,255,255,0.8)" style="stroke" strokeWidth={5} strokeCap="round" />
-      </Canvas>
-      {children}
-      <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-        <SkiaPath path={front}>
-          <LinearGradient start={vec(0, rimY)} end={vec(0, rimY + depth)} colors={['#5B9BFF', '#3A63D6']} />
-        </SkiaPath>
-        <SkiaPath path={lip} color="#8FC0FF" style="stroke" strokeWidth={6} strokeCap="round" />
-      </Canvas>
-    </View>
-  );
-}
-
-/**
- * Stir by moving a finger round and round the bowl; two turns finish it. The bowl stays still and
- * the spoon circles inside it, leaning and turning as it goes like a real spoon mixing batter.
+ * Stir by moving a finger round and round the bowl; two turns finish it. The bowl is seen from above,
+ * like looking down into it while cooking. A wooden spoon's bowl follows the finger round the
+ * batter, its handle resting over the rim, and the batter swirls behind it.
  */
 function StirStep({ bowlSize, onDone }: { bowlSize: number; onDone: () => void }) {
   'use no memo';
@@ -264,16 +225,18 @@ function StirStep({ bowlSize, onDone }: { bowlSize: number; onDone: () => void }
   const finished = useRef(false);
   const goal = Math.PI * 4;
   const box = bowlSize * 1.3;
-  const center = { x: box / 2, y: box * 0.42 };
+  const c = box / 2;
+  const rim = box * 0.46;
+  const batter = rim * 0.78;
 
   const pan = Gesture.Pan()
     .runOnJS(true)
     .minDistance(0)
     .onBegin((e) => {
-      last.current = Math.atan2(e.y - center.y, e.x - center.x);
+      last.current = Math.atan2(e.y - c, e.x - c);
     })
     .onUpdate((e) => {
-      const a = Math.atan2(e.y - center.y, e.x - center.x);
+      const a = Math.atan2(e.y - c, e.x - c);
       setAngle(a);
       if (last.current !== null) {
         let delta = a - last.current;
@@ -290,38 +253,61 @@ function StirStep({ bowlSize, onDone }: { bowlSize: number; onDone: () => void }
       }
     });
 
-  // The spoon's head follows a flat circle inside the bowl. In the picture the head sits up and to
-  // the left, so it turns 225 degrees to point down into the batter, then leans out and turns
-  // as it goes round.
-  const spoon = box * 0.46;
-  const head = spoon * 0.27;
-  const hx = center.x + Math.cos(angle) * box * 0.2;
-  const hy = center.y + Math.sin(angle) * box * 0.055;
+  // The spoon's bowl circles halfway out in the batter. Its handle points outwards, leaning a little
+  // the way a hand holds it, and reaches past the rim.
+  const r = batter * 0.55;
+  const hx = c + Math.cos(angle) * r;
+  const hy = c + Math.sin(angle) * r;
+  const lean = angle + 0.35;
+  const reach = rim * 1.05;
+  const ex = hx + Math.cos(lean) * reach;
+  const ey = hy + Math.sin(lean) * reach;
+  const head = Skia.PathBuilder.Make().addOval(Skia.XYWHRect(hx - box * 0.06, hy - box * 0.085, box * 0.12, box * 0.17)).build();
+  const turn = Skia.Matrix();
+  turn.translate(hx, hy);
+  turn.rotate(lean + Math.PI / 2);
+  turn.translate(-hx, -hy);
+  const spoonHead = Skia.PathBuilder.MakeFromPath(head).transform(turn).build();
+  const handle = Skia.PathBuilder.Make().moveTo(hx, hy).lineTo(ex, ey).build();
+
+  // Two soft streaks in the batter turn as she stirs.
+  const swirl = (turned * 180) / Math.PI;
+  const inner = Skia.XYWHRect(c - batter * 0.6, c - batter * 0.6, batter * 1.2, batter * 1.2);
+  const outer = Skia.XYWHRect(c - batter * 0.85, c - batter * 0.85, batter * 1.7, batter * 1.7);
+  const streaks = Skia.PathBuilder.Make().addArc(inner, swirl, 80).addArc(inner, swirl + 180, 80).addArc(outer, swirl + 90, 60).addArc(outer, swirl + 270, 60).build();
+  const progress = Math.min(1, turned / goal);
+  // A dashed ring shows the way round until she starts.
+  const guide = Skia.PathBuilder.Make().addCircle(c, c, r).build();
+
   return (
     <View style={styles.stepBody}>
       <GestureDetector gesture={pan}>
-        <View style={{ width: box, height: box }}>
-          <MixingBowl box={box} swirl={(turned * 180) / Math.PI}>
-            <View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: hx - head,
-                top: hy - head,
-                transformOrigin: [head, head, 0],
-                // A flat squeeze stands in for turning: a real 3D turn would lift the spoon above the bowl's front.
-                transform: [{ rotate: `${225 + Math.cos(angle) * 18}deg` }, { scaleX: 0.7 + 0.3 * Math.abs(Math.sin(angle)) }],
-              }}>
-              <Pic name="spoon" size={spoon} />
-            </View>
-          </MixingBowl>
+        <View style={{ width: box, height: box }} accessible accessibilityRole="adjustable" accessibilityLabel="Stir the bowl round and round">
+          <View style={StyleSheet.absoluteFill}>
+            <Painted path={Skia.PathBuilder.Make().addCircle(c, c, rim).build()} width={box} height={box} color="#8FB3CF" seed={12} />
+          </View>
+          <View style={StyleSheet.absoluteFill}>
+            <Painted path={Skia.PathBuilder.Make().addCircle(c, c, batter).build()} width={box} height={box} color={mix('#F3DDB0', '#E8B98A', progress)} seed={14} ink={2} />
+          </View>
+          <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+            <SkiaPath path={streaks} color="rgba(255, 248, 232, 0.75)" style="stroke" strokeWidth={box * 0.02} strokeCap="round" />
+            {turned === 0 ? (
+              <SkiaPath path={guide} color="rgba(74, 52, 38, 0.35)" style="stroke" strokeWidth={3}>
+                <DashPathEffect intervals={[10, 8]} />
+              </SkiaPath>
+            ) : null}
+            <SkiaPath path={handle} color={INK} style="stroke" strokeWidth={box * 0.055} strokeCap="round" />
+            <SkiaPath path={handle} color="#D8A465" style="stroke" strokeWidth={box * 0.035} strokeCap="round" />
+            <SkiaPath path={spoonHead} color="#D8A465" />
+            <SkiaPath path={spoonHead} color={INK} style="stroke" strokeWidth={2.5} />
+          </Canvas>
           <View pointerEvents="none" style={styles.sparkle}>
-            <Pic name="sparkles" size={bowlSize * 0.22} style={{ opacity: Math.min(1, turned / goal) }} />
+            <Pic name="sparkles" size={bowlSize * 0.22} style={{ opacity: progress }} />
           </View>
         </View>
       </GestureDetector>
       <View style={styles.meter}>
-        <View style={[styles.meterFill, { width: `${Math.min(100, (turned / goal) * 100)}%` }]} />
+        <View style={[styles.meterFill, { width: `${progress * 100}%` }]} />
       </View>
     </View>
   );
@@ -494,13 +480,12 @@ export default function Chef() {
   const bowlSize = Math.min(width * 0.5, height * 0.26, 240);
   // All the recipes fit on one screen: two across on a phone, four across on a tablet.
   const columns = width >= 700 ? 4 : 2;
-  const rows = Math.ceil(RECIPES.length / columns);
-  const tile = Math.min((width - Spacing.md * (columns + 1)) / columns, (height - 160 - Spacing.md * (rows + 1)) / rows, 200);
+  const tile = Math.min((width - Spacing.md * (columns + 1)) / columns, 200);
 
   let body;
   if (!recipe) {
     body = (
-      <View style={styles.recipes}>
+      <ScrollView contentContainerStyle={styles.recipes}>
         {RECIPES.map((r, i) => (
           <Animated.View key={r.id} entering={ZoomIn.delay(i * 60).springify()}>
             <Bouncy accessibilityLabel={r.name} style={[styles.recipeCard, { width: tile, height: tile }]} onPress={() => start(r)}>
@@ -511,7 +496,7 @@ export default function Chef() {
             </Bouncy>
           </Animated.View>
         ))}
-      </View>
+      </ScrollView>
     );
   } else if (done) {
     body = (
@@ -535,11 +520,9 @@ export default function Chef() {
     body = (
       <View style={{ flex: 1 }}>
         <View style={styles.steps}>
-          {recipe.steps.map((_, i) => (
+          {recipe.steps.map((st, i) => (
             <View key={i} style={[styles.chip, i === stepIndex && styles.chipOn, i < stepIndex && styles.chipDone]}>
-              <Txt size={16} color={i === stepIndex ? Colors.white : Colors.textSoft}>
-                {ORDER[i]}
-              </Txt>
+              <Pic name={STEP_PICTURE[st.kind] ?? (st.kind === 'add' ? st.item : 'spoon')} size={30} />
             </View>
           ))}
         </View>
@@ -566,10 +549,10 @@ export default function Chef() {
 }
 
 const styles = StyleSheet.create({
-  recipes: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignContent: 'center', gap: Spacing.md, padding: Spacing.md },
+  recipes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.md, padding: Spacing.md, paddingBottom: Spacing.xl * 2 },
   recipeCard: { backgroundColor: Colors.white, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, ...raised(Colors.edge) },
   steps: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.sm, paddingTop: Spacing.sm },
-  chip: { paddingHorizontal: Spacing.md, paddingVertical: 6, borderRadius: 999, backgroundColor: Colors.white },
+  chip: { padding: 6, borderRadius: 999, backgroundColor: Colors.white },
   chipOn: { backgroundColor: Colors.orange },
   chipDone: { opacity: 0.5 },
   // Anchored to the top so the plates never move as fruit leaves the tray.

@@ -1,16 +1,15 @@
 // Builds the app's pictures.
 //   - assets/pics/<name>.png       full-color pictures used across the games, from Microsoft's
 //                                  Fluent Emoji 3D artwork (MIT)
-//   - src/content/coloring-outlines.json  coloring pages as vector outlines, traced from Google's
-//                                  flat Noto Emoji artwork (Apache 2.0), which traces cleanly
+//   - src/content/coloring-outlines.json  coloring pages as vector outlines, traced from hand-drawn
+//                                  line art in assets/coloring-art/source/
 //   - assets/coloring/<name>.png   small previews of the coloring pages, for the page picker
 //   - src/content/picture-files.ts the static require() map Metro needs to bundle them
 // A picture with no emoji (such as the eraser) is drawn by hand in assets/art/<name>.svg and listed
 // in pictures.json as "art:<name>".
 //
 // Run after editing src/content/pictures.json:  npm run generate:pictures
-// Noto SVGs are downloaded once from github.com/googlefonts/noto-emoji into .cache/noto/. Fluent
-// images come from a sparse clone of github.com/microsoft/fluentui-emoji in .cache/fluent/.
+// Fluent images come from a sparse clone of github.com/microsoft/fluentui-emoji in .cache/fluent/.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,30 +18,17 @@ import { fileURLToPath } from 'node:url';
 import { Resvg } from '@resvg/resvg-js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const cacheDir = join(root, '.cache', 'noto');
 const picsDir = join(root, 'assets', 'pics');
 const coloringDir = join(root, 'assets', 'coloring');
-const NOTO = 'https://raw.githubusercontent.com/googlefonts/noto-emoji/main/2D/svg';
 
 // Coloring pages, by category, from src/content/coloring.json.
 const coloring = JSON.parse(readFileSync(join(root, 'src', 'content', 'coloring.json'), 'utf8'));
 const COLORING_PAGES = coloring.categories.flatMap((c) => Object.keys(c.pages));
-const coloringCode = Object.fromEntries(coloring.categories.flatMap((c) => Object.entries(c.pages)));
 
 const pictures = JSON.parse(readFileSync(join(root, 'src', 'content', 'pictures.json'), 'utf8'));
 delete pictures._comment;
 
 const slug = (name) => name.replace(/\s+/g, '-');
-
-async function svgFor(code) {
-  const file = join(cacheDir, `emoji_u${code}.svg`);
-  if (!existsSync(file)) {
-    const response = await fetch(`${NOTO}/emoji_u${code}.svg`);
-    if (!response.ok) throw new Error(`Noto has no emoji_u${code}.svg (HTTP ${response.status})`);
-    writeFileSync(file, await response.text());
-  }
-  return readFileSync(file, 'utf8');
-}
 
 function render(svg, size, outputPath) {
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: size }, background: 'rgba(0,0,0,0)' }).render().asPng();
@@ -80,7 +66,7 @@ const escape = (path) => path.replace(/[[\]*?!#]/g, '\\$&');
 sparse([...METADATA, ...new Set(fluentFolders.map((folder) => `/${escape(folder)}/*`))]);
 git('checkout', '-q', 'main');
 
-for (const dir of [cacheDir, picsDir, coloringDir]) mkdirSync(dir, { recursive: true });
+for (const dir of [picsDir, coloringDir]) mkdirSync(dir, { recursive: true });
 
 const written = new Map();
 for (const [name, code] of Object.entries(pictures)) {
@@ -100,36 +86,25 @@ for (const old of readdirSync(picsDir)) {
 }
 // Generated storybook art in assets/storybook/ replaces the emoji it is named after.
 execFileSync('node', [join(root, 'scripts', 'apply-storybook-art.mjs')], { stdio: 'inherit' });
-// Coloring pages: render each picture large in full color, then trace the borders between its
-// color areas into smooth vector line art (scripts/coloring.py, needs the .art-venv Python
-// environment). The app draws the outlines with Skia, so they stay sharp at any size; small PNGs
-// are kept for the page picker.
-const sourceDir = join(root, '.cache', 'coloring-src');
-const svgDir = join(root, '.cache', 'coloring-svg');
-for (const dir of [sourceDir, svgDir]) mkdirSync(dir, { recursive: true });
-const pairs = [];
-for (const name of COLORING_PAGES) {
-  const source = join(sourceDir, `${slug(name)}.png`);
-  render(await svgFor(coloringCode[name]), 1024, source);
-  pairs.push(source, join(svgDir, `${slug(name)}.svg`));
-}
-execFileSync(join(root, '.art-venv', 'bin', 'python'), [join(root, 'scripts', 'coloring.py'), ...pairs], { stdio: 'inherit' });
-
-const outlines = {};
-for (const name of COLORING_PAGES) {
-  const svg = readFileSync(join(svgDir, `${slug(name)}.svg`), 'utf8');
-  const size = Number(/viewBox="0 0 (\d+)/.exec(svg)[1]);
-  outlines[name] = { size, d: /\sd="([^"]+)"/.exec(svg)[1] };
-  render(svg, 256, join(coloringDir, `${slug(name)}.png`));
-}
-writeFileSync(join(root, 'src', 'content', 'coloring-outlines.json'), JSON.stringify(outlines) + '\n');
+// Coloring pages: hand-drawn line art (assets/coloring-art/source/<name>.jpg, generated with
+// scripts/generate_art.py from assets/coloring-art/subjects.json), traced into smooth vector
+// outlines by scripts/trace_lineart.py (needs the .art-venv Python environment). The app draws the
+// outlines with Skia, so they stay sharp at any size; small PNGs are kept for the page picker.
+const lineArt = join(root, 'assets', 'coloring-art', 'source');
+const outlinesFile = join(root, 'src', 'content', 'coloring-outlines.json');
+writeFileSync(outlinesFile, '{}\n');
+execFileSync(
+  join(root, '.art-venv', 'bin', 'python'),
+  [join(root, 'scripts', 'trace_lineart.py'), outlinesFile, coloringDir, ...COLORING_PAGES.map((name) => `${name}=${join(lineArt, `${slug(name)}.jpg`)}`)],
+  { stdio: 'inherit' },
+);
 for (const old of readdirSync(coloringDir)) {
   if (!COLORING_PAGES.some((name) => `${slug(name)}.png` === old)) unlinkSync(join(coloringDir, old));
 }
 
 const lines = [
   '// Generated by scripts/generate-pictures.mjs. Do not edit by hand.',
-  '// Pictures: Fluent Emoji by Microsoft, MIT License. Coloring pages: traced from Noto Emoji by Google, Apache License 2.0.',
+  '// Pictures: Fluent Emoji by Microsoft, MIT License. Coloring pages: generated line art (FLUX 3 Image Klein), traced into outlines.',
   '',
   'export const PICTURE_FILES: Record<string, number> = {',
   ...Object.entries(pictures).map(

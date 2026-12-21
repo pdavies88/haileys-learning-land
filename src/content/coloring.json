@@ -1,5 +1,5 @@
 {
-  "_comment": "Coloring pages by category: page name -> Noto Emoji codepoint(s). icon is a picture from pictures.json. Run `npm run generate:pictures` after editing.",
+  "_comment": "Coloring pages by category: page name -> old emoji codepoint (unused; pages are drawn from assets/coloring-art/source/<page>.jpg). icon is a picture from pictures.json. Run `npm run generate:pictures` after editing.",
   "categories": [
     {
       "id": "animals",
