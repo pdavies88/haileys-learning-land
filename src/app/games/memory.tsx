@@ -5,9 +5,10 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } f
 import { Bouncy } from '@/components/bouncy';
 import { useCelebration } from '@/components/celebration';
 import { GameScreen } from '@/components/game-screen';
+import { PaintedBox } from '@/components/painted';
 import { Pic } from '@/components/pic';
 import { Txt } from '@/components/txt';
-import { Colors, gradient, raised } from '@/constants/theme';
+import { Colors, raised } from '@/constants/theme';
 import { LETTERS, MEMORY_SETS, say } from '@/content/learning';
 import { playSfx, speak } from '@/lib/audio';
 import { sample, shuffle } from '@/lib/random';
@@ -57,7 +58,11 @@ function FlipCard({ card, faceUp, matched, size, onPress }: { card: Card; faceUp
     <Bouncy accessibilityLabel={faceUp ? (card.picture ?? card.text ?? '') : 'Hidden card'} onPress={onPress} sound={false} disabled={faceUp}>
       <View style={{ width: size, height: size * 1.2 }}>
         <Animated.View style={[styles.face, styles.back, back]}>
-          <Pic name="star" size={size * 0.4} style={{ opacity: 0.9 }} />
+          {/* A painted card back in the storybook style, with a star in the middle. */}
+          <View style={StyleSheet.absoluteFill}>
+            <PaintedBox width={size} height={size * 1.2} radius={size * 0.16} color="#5E9A6A" seed={card.id + 3} />
+          </View>
+          <Pic name="star" size={size * 0.4} style={{ opacity: 0.95 }} />
         </Animated.View>
         <Animated.View style={[styles.face, styles.front, matched && styles.matched, front]}>
           {card.picture ? (
@@ -186,10 +191,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backfaceVisibility: 'hidden',
-    ...raised('rgba(20, 110, 70, 0.35)', 4),
   },
-  back: { ...gradient('#5E9A6A', '#3F7A52', 150), borderWidth: 3, borderColor: 'rgba(255,248,232,0.6)' },
-  front: { backgroundColor: Colors.white },
+  back: { backgroundColor: 'transparent' },
+  front: { backgroundColor: Colors.white, ...raised('rgba(20, 110, 70, 0.35)', 4) },
   matched: { backgroundColor: '#FFF8D6' },
 });
 

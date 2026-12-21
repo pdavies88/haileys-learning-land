@@ -1,9 +1,5 @@
 {
   "_comment": "What each picture shows, for scripts/generate_art.py. Keys are picture names (as in src/content/pictures.json, dashes for spaces) or extra art like fox poses. 'creature' adds a kind face; 'fox' uses the fox character sheet.",
-  "fox-wave": {
-    "kind": "fox",
-    "subject": "waving one paw hello, sitting"
-  },
   "fox-cheer": {
     "kind": "fox",
     "subject": "jumping with both paws up in the air, cheering happily"
@@ -17,7 +13,8 @@
     "subject": "curled up asleep with eyes closed, tail wrapped around"
   },
   "basket": {
-    "subject": "a woven picnic basket with a handle"
+    "subject": "a woven picnic basket with a handle",
+    "cutGaps": true
   },
   "ladybug": {
     "kind": "creature",
@@ -78,7 +75,8 @@
     "subject": "a small stack of three closed books"
   },
   "abacus": {
-    "subject": "a wooden counting abacus with colourful beads"
+    "subject": "a wooden counting abacus with colourful beads",
+    "cutGaps": true
   },
   "piano": {
     "subject": "a small toy piano"
@@ -101,7 +99,7 @@
     "subject": "a colourful bouncy ball"
   },
   "banana": {
-    "subject": "a banana"
+    "subject": "a ripe yellow banana"
   },
   "bear": {
     "subject": "a bear",
@@ -118,7 +116,8 @@
     "subject": "a birthday cake with candles"
   },
   "car": {
-    "subject": "a little red car"
+    "subject": "a little red car",
+    "cutGaps": true
   },
   "carrot": {
     "subject": "a carrot"
@@ -130,7 +129,7 @@
     "subject": "a wedge of cheese"
   },
   "cherries": {
-    "subject": "cherries"
+    "subject": "two shiny red cherries joined by their green stems, with one leaf"
   },
   "cookie": {
     "subject": "a cookie"
@@ -176,8 +175,8 @@
     "kind": "creature"
   },
   "fish": {
-    "subject": "a fish",
-    "kind": "creature"
+    "kind": "creature",
+    "subject": "an orange fish swimming"
   },
   "flower": {
     "subject": "a red tulip"
@@ -227,7 +226,8 @@
     "subject": "a juice box with a straw"
   },
   "key": {
-    "subject": "a golden key"
+    "subject": "a golden key",
+    "cutGaps": true
   },
   "kite": {
     "subject": "a kite"
@@ -354,7 +354,8 @@
     "kind": "creature"
   },
   "van": {
-    "subject": "a small blue van"
+    "subject": "a small blue van",
+    "cutGaps": true
   },
   "violin": {
     "subject": "a violin"
@@ -438,7 +439,7 @@
     "kind": "creature"
   },
   "speaker": {
-    "subject": "a speaker with sound waves coming out of it"
+    "subject": "a small wooden loudspeaker with curved sound waves coming out of it"
   },
   "trash": {
     "subject": "a small waste bin"
@@ -453,10 +454,11 @@
     "subject": "a paintbrush"
   },
   "paper": {
-    "subject": "a cream sheet of paper with a folded corner and a soft brown outline"
+    "subject": "a single cream sheet of drawing paper with one corner gently curled"
   },
   "lock": {
-    "subject": "a padlock"
+    "subject": "a padlock",
+    "cutGaps": true
   },
   "tomato": {
     "subject": "a tomato"
@@ -505,13 +507,13 @@
     "subject": "maracas"
   },
   "clap": {
-    "subject": "two hands clapping"
+    "subject": "two small children's hands clapping together, palms touching"
   },
   "check": {
     "subject": "a green tick mark in a rounded square"
   },
   "plate": {
-    "subject": "a plate with a fork and knife"
+    "subject": "a round white dinner plate with a fork on the left and a knife on the right"
   },
   "mermaid": {
     "subject": "a friendly little mermaid",
@@ -556,13 +558,15 @@
     "kind": "creature"
   },
   "bus": {
-    "subject": "a yellow school bus"
+    "subject": "a yellow school bus",
+    "cutGaps": true
   },
   "bed": {
     "subject": "a bed"
   },
   "web": {
-    "subject": "a spider web"
+    "subject": "a spider web",
+    "cutGaps": true
   },
   "map": {
     "subject": "a folded world map"
@@ -604,7 +608,8 @@
     "subject": "a sailboat"
   },
   "ring": {
-    "subject": "a gold ring with a gem"
+    "subject": "a gold ring with a gem",
+    "cutGaps": true
   },
   "sheep": {
     "subject": "a fluffy white sheep",
@@ -615,5 +620,11 @@
   },
   "frame": {
     "subject": "a framed picture of a sunny hill"
+  },
+  "eraser": {
+    "subject": "a blue and white school eraser"
+  },
+  "undo": {
+    "subject": "a thick curved arrow pointing back to the left"
   }
 }

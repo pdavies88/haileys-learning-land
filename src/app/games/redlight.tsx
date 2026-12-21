@@ -4,6 +4,8 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSeq
 
 import { useCelebration } from '@/components/celebration';
 import { GameScreen } from '@/components/game-screen';
+import { PaintedBox } from '@/components/painted';
+import { Shape } from '@/components/shape';
 import { Pic } from '@/components/pic';
 import { Txt } from '@/components/txt';
 import { Colors, Spacing, cardShadow } from '@/constants/theme';
@@ -62,22 +64,40 @@ function saying(light: Light) {
   return say.line(lastSaid as (typeof SAYINGS)[Light][number]);
 }
 
-const LIGHT_COLORS: Record<Light, string> = { green: '#22C17A', yellow: '#FFC93C', red: '#F2545B' };
+const LIGHT_COLORS: Record<Light, string> = { green: '#3FAE6A', yellow: '#F2C14E', red: '#E0574F' };
+const LAMP_OFF = '#6E6460';
+const HOUSING = '#4F5A66';
 
-/** A traffic light, upright, or on its side where the screen is short. */
+/**
+ * A painted traffic light, upright, or on its side where the screen is short. The housing and lamps
+ * are drawn in the storybook style; the lit lamp glows.
+ */
 function TrafficLight({ light, size, sideways }: { light: Light; size: number; sideways: boolean }) {
+  const pad = size * 0.12;
+  const lamp = size * 0.7;
+  const gap = size * 0.1;
+  const long = pad * 2 + lamp * 3 + gap * 2;
+  const width = sideways ? long : size;
+  const height = sideways ? size : long;
   return (
-    <View style={[styles.lightBox, sideways ? { flexDirection: 'row', height: size, paddingHorizontal: size * 0.12 } : { width: size, paddingVertical: size * 0.12 }, { gap: size * 0.1 }]}>
-      {(['red', 'yellow', 'green'] as const).map((l) => (
-        <View
-          key={l}
-          style={[
-            styles.lamp,
-            { width: size * 0.7, height: size * 0.7, borderRadius: size * 0.35, backgroundColor: light === l ? LIGHT_COLORS[l] : '#3E3552' },
-            light === l && { shadowColor: LIGHT_COLORS[l], shadowOpacity: 0.9, shadowRadius: 16 },
-          ]}
-        />
-      ))}
+    <View style={{ width, height }}>
+      <View style={StyleSheet.absoluteFill}>
+        <PaintedBox width={width} height={height} radius={size * 0.3} color={HOUSING} seed={21} />
+      </View>
+      {(['red', 'yellow', 'green'] as const).map((l, i) => {
+        const at = pad + i * (lamp + gap);
+        const lit = light === l;
+        return (
+          <View
+            key={l}
+            style={[
+              { position: 'absolute', zIndex: 1, width: lamp, height: lamp, left: sideways ? pad + i * (lamp + gap) : (size - lamp) / 2, top: sideways ? (size - lamp) / 2 : at },
+              lit && { shadowColor: LIGHT_COLORS[l], shadowOpacity: 0.9, shadowRadius: 16, shadowOffset: { width: 0, height: 0 } },
+            ]}>
+            <Shape shape="circle" color={lit ? LIGHT_COLORS[l] : LAMP_OFF} size={lamp} />
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -214,6 +234,11 @@ export default function RedLight() {
 
         <View style={[styles.trackArea, short && { height: 100 }]} onLayout={(e: LayoutChangeEvent) => setTrack(e.nativeEvent.layout.width)}>
           <View style={styles.road}>
+            {track > 0 && (
+              <View style={StyleSheet.absoluteFill}>
+                <PaintedBox width={track} height={70} radius={35} color="#D6C6A8" seed={31} />
+              </View>
+            )}
             {Array.from({ length: Math.max(3, Math.floor((track - 60) / 46)) }, (_, i) => (
               <View key={i} style={styles.dash} />
             ))}
@@ -246,12 +271,10 @@ export default function RedLight() {
 const styles = StyleSheet.create({
   body: { flex: 1, alignItems: 'center', justifyContent: 'space-around', padding: Spacing.md, gap: Spacing.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xl },
-  lightBox: { alignItems: 'center', borderRadius: 26, backgroundColor: '#2B2140', ...cardShadow },
-  lamp: {},
   sign: { minWidth: 220, textAlign: 'center' },
   trackArea: { alignSelf: 'stretch', height: 160, justifyContent: 'center', marginHorizontal: Spacing.lg },
-  road: { position: 'absolute', left: 0, right: 0, height: 70, borderRadius: 35, backgroundColor: '#D8CFC2', overflow: 'hidden', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', paddingHorizontal: 30 },
-  dash: { width: 26, height: 6, borderRadius: 3, backgroundColor: Colors.white },
+  road: { position: 'absolute', left: 0, right: 0, height: 70, borderRadius: 35, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', paddingHorizontal: 30 },
+  dash: { width: 26, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,250,238,0.9)' },
   prize: { position: 'absolute' },
   runner: { position: 'absolute', left: 0 },
   button: { width: 340, maxWidth: '90%', height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center', ...cardShadow },

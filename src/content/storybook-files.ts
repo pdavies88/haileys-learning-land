@@ -5,5 +5,4 @@ export const STORYBOOK_FILES: Record<string, number> = {
   'fox-cheer': require('../../assets/storybook-app/fox-cheer.png'),
   'fox-point': require('../../assets/storybook-app/fox-point.png'),
   'fox-sleep': require('../../assets/storybook-app/fox-sleep.png'),
-  'fox-wave': require('../../assets/storybook-app/fox-wave.png'),
 };

@@ -4,7 +4,7 @@ This folder holds the app's generated storybook art. A picture saved here replac
 
 ## How to add art
 
-1. Generate a picture on a plain white background with the prompts below.
+1. Generate a picture on a plain flat magenta background with the prompts below (`npm run generate:art` does this). Magenta is never part of a picture, so the cutout removes it everywhere, including gaps inside the subject. White backgrounds also work, but white gaps inside a subject stay unless the picture is marked `"cutGaps": true` in `subjects.json`.
 2. Save it here as a PNG or JPEG named after the picture it replaces, in lowercase with dashes for spaces: `apple.png`, `teddy-bear.png`, `blue-diamond.png`. The names come from `src/content/pictures.json`.
 3. Run `npm run apply:art`.
 4. Reload the app.
@@ -13,9 +13,9 @@ You don't need to remove the background yourself. The script cuts the white back
 
 ## Generating on this Mac
 
-`npm run generate:art` makes two candidates of every picture in `subjects.json` with the open FLUX.1-schnell model (Apache 2.0, commercial use allowed) and writes them to `.cache/art-candidates/`, with a contact sheet `sheet.png`. Add a name to make just that picture: `npm run generate:art -- fox-wave basket`. Copy the candidate you like here as `<name>.png`, then run `npm run apply:art`.
+`npm run generate:art` makes two candidates of every picture in `subjects.json` with the open FLUX 3 Image Klein model (FLUX Kommunity License: free to use in this free app) and writes them to `.cache/art-candidates/`, with a contact sheet `sheet.png`. Add a name to make just that picture: `npm run generate:art -- fox-wave basket`. Copy the candidate you like here as `<name>.png`, then run `npm run apply:art`.
 
-Setup, once: `python3.12 -m venv .art-gen && .art-gen/bin/pip install mflux`, accept the model's terms at huggingface.co/black-forest-labs/FLUX.1-schnell, and run `.art-gen/bin/hf auth login`.
+Setup, once: `python3.12 -m venv .art-gen && .art-gen/bin/pip install mflux`, accept the model's terms at huggingface.co/black-forest-labs/flux-3-image-klein, and run `.art-gen/bin/hf auth login`.
 
 ## The style
 

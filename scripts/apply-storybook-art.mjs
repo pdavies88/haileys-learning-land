@@ -21,6 +21,10 @@ const pictures = JSON.parse(readFileSync(join(root, 'src', 'content', 'pictures.
 delete pictures._comment;
 const slug = (name) => name.replace(/\s+/g, '-');
 const pictureSlugs = new Set(Object.keys(pictures).map(slug));
+// White-background pictures with see-through gaps to clear (inside a basket handle), set per picture
+// because a white face looks the same to the cutout. Magenta-background art needs no list.
+const subjects = JSON.parse(readFileSync(join(root, 'assets', 'storybook', 'subjects.json'), 'utf8'));
+const cutGaps = new Set(Object.entries(subjects).filter(([, v]) => v && v.cutGaps).map(([k]) => k));
 
 const python = join(root, '.art-venv', 'bin', 'python');
 
@@ -30,7 +34,8 @@ const python = join(root, '.art-venv', 'bin', 'python');
  */
 function fit(from, to, size) {
   const square = `${to}.square.png`;
-  execFileSync(python, [join(root, 'scripts', 'cutout.py'), from, square], { stdio: 'inherit' });
+  const name = from.split('/').pop().replace(ART, '').toLowerCase();
+  execFileSync(python, [join(root, 'scripts', 'cutout.py'), from, square, ...(cutGaps.has(name) ? ['--cut-gaps'] : [])], { stdio: 'inherit' });
   execFileSync('sips', ['-s', 'format', 'png', '-Z', String(size), square, '--out', to], { stdio: 'ignore' });
   unlinkSync(square);
 }

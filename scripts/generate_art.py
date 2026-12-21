@@ -1,4 +1,4 @@
-"""Generates storybook art candidates on this Mac with FLUX.1-schnell (Apache 2.0) through mflux.
+"""Generates storybook art candidates on this Mac with FLUX 3 Image Klein through mflux.
 
     .art-gen/bin/python scripts/generate_art.py OUT_DIR [name ...] [--seeds 11 23]
 
@@ -7,8 +7,13 @@ candidate per seed as OUT_DIR/<name>@<seed>.png, then a contact sheet OUT_DIR/sh
 from. Copy the chosen candidate into assets/storybook/<name>.png and run `npm run apply:art`.
 
 Every prompt shares the same style wording (assets/storybook/README.md), so the set stays
-consistent. Setup: python3.12 -m venv .art-gen && .art-gen/bin/pip install mflux; the model
-downloads once after accepting its terms on Hugging Face and running `.art-gen/bin/hf auth login`.
+consistent. Pictures are drawn on flat magenta, which no storybook picture uses, so
+scripts/cutout.py can remove the background everywhere, including gaps inside the subject.
+
+The model is FLUX 3 Image Klein (FLUX Kommunity License: images may be used commercially only by
+people and companies under US$5 million a year in revenue; this app is free). Setup:
+python3.12 -m venv .art-gen && .art-gen/bin/pip install mflux, accept the licence at
+huggingface.co/black-forest-labs/flux-3-image-klein, and run `.art-gen/bin/hf auth login`.
 """
 
 import json
@@ -22,9 +27,9 @@ SUBJECTS = json.loads((ROOT / "assets" / "storybook" / "subjects.json").read_tex
 SUBJECTS.pop("_comment", None)
 
 STYLE = (
-    "for a classic children's picture book. Hand-drawn warm dark-brown ink outline, soft watercolour and "
-    "coloured-pencil texture, muted earthy palette of moss green, ochre, rust, dusk blue and cream, simple "
-    "rounded chunky shapes, gentle and friendly, centred on a plain white background, no shadow, no text, no border."
+    "for a classic children's picture book. Hand-drawn with a warm dark-brown ink outline, soft watercolour "
+    "and coloured-pencil texture, natural slightly muted colours, simple rounded chunky shapes, gentle and "
+    "friendly. Centred on a plain flat solid magenta background (#FF00FF), no shadow, no text, no border."
 )
 FACE = "with a small, kind smile and simple dot eyes"
 FOX = (
@@ -67,17 +72,22 @@ def main() -> None:
     names = args[1:] or list(SUBJECTS)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    from mflux.models.common.config import ModelConfig
-    from mflux.models.flux.variants.txt2img.flux import Flux1
+    import subprocess
 
-    flux = Flux1(model_config=ModelConfig.schnell(), quantize=4)
+    generate = Path(sys.executable).parent / "mflux-generate-flux3"
     for n, name in enumerate(names, 1):
-        for seed in seeds:
-            path = out_dir / f"{name}@{seed}.png"
-            if path.exists():
-                continue
-            image = flux.generate_image(seed=seed, prompt=prompt_for(name), num_inference_steps=4, width=1024, height=1024)
-            image.save(path=path)
+        todo = [seed for seed in seeds if not (out_dir / f"{name}@{seed}.png").exists()]
+        if todo:
+            subprocess.run(
+                # Six steps looks the same as the default here and takes about 30 seconds a picture.
+                [str(generate), "--model", "flux3-image-klein", "--quantize", "8", "--steps", "6", "--width", "1024", "--height", "1024",
+                 "--seed", *map(str, todo), "--prompt", prompt_for(name), "--output", str(out_dir / f"{name}.png")],
+                check=True, capture_output=True,
+            )
+            # mflux names each seed's file <name>_seed_<seed>.png, or just <name>.png for one seed.
+            for seed in todo:
+                made = out_dir / (f"{name}_seed_{seed}.png" if len(todo) > 1 else f"{name}.png")
+                made.rename(out_dir / f"{name}@{seed}.png")
         print(f"{n}/{len(names)} {name}", flush=True)
     contact_sheet(out_dir, names, seeds)
     print(f"sheet: {out_dir / 'sheet.png'}", flush=True)

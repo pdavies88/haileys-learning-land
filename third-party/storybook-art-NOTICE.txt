@@ -1,6 +1,13 @@
 Storybook pictures (assets/storybook/, applied to assets/pics/ and assets/storybook-app/)
 
-Generated on the developer's own Mac with FLUX.1 [schnell] by Black Forest Labs, released under
-the Apache License 2.0, which allows commercial use of its output. Prompts and subjects are in
-assets/storybook/README.md, assets/storybook/subjects.json and scripts/generate_art.py.
-Pictures not yet redrawn are still Fluent Emoji by Microsoft (MIT License).
+Generated on the developer's own Mac with two open image models, through scripts/generate_art.py:
+
+- FLUX 3 Image Klein by Black Forest Labs, under the FLUX Kommunity License v1.0. Its images may be
+  used commercially only by people and companies with under US$5 million a year in revenue. This
+  app is free, has no purchases or ads, and earns nothing from these images. Newer pictures, drawn
+  on a magenta background, come from this model.
+- FLUX.1 [schnell] by Black Forest Labs, under the Apache License 2.0, for the earlier pictures
+  drawn on white.
+
+Prompts and subjects are in assets/storybook/README.md, assets/storybook/subjects.json and
+scripts/generate_art.py. Any picture not yet redrawn is Fluent Emoji by Microsoft (MIT License).

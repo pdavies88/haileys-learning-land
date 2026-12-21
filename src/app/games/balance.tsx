@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { Skia } from '@shopify/react-native-skia';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Bouncy } from '@/components/bouncy';
+import { Painted, PaintedBox } from '@/components/painted';
 import { useCelebration } from '@/components/celebration';
 import { GameScreen } from '@/components/game-screen';
 import { Pic } from '@/components/pic';
@@ -24,30 +26,15 @@ function challenge(): { board: Board; fixed: number } {
   return { board: { left, right: Array(PEGS).fill(null) }, fixed: at };
 }
 
-const FULCRUM = { half: 60, height: 100, edge: 6 };
+const WOOD = '#C08A55';
+const LEVEL_GREEN = '#7BC48A';
 
-/**
- * The wooden triangle the board rests on, with its tip right under the middle of the board. Drawn
- * with the border trick: a box with no size and one wide coloured border is a triangle. A smaller,
- * lighter one inside the darker one gives it an outline.
- */
+/** The painted wooden triangle the board rests on. Its tip sits right under the middle of the board. */
 function Fulcrum({ level }: { level: boolean }) {
-  const { half, height, edge } = FULCRUM;
-  const inner = (height - edge * 2.6) / height;
-  const triangle = (h: number, color: string) => ({
-    width: 0,
-    height: 0,
-    borderLeftWidth: h * half,
-    borderRightWidth: h * half,
-    borderBottomWidth: h * height,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: color,
-  });
+  const path = useMemo(() => Skia.PathBuilder.Make().moveTo(60, 6).lineTo(114, 96).lineTo(6, 96).close().build(), []);
   return (
     <View style={styles.pivot}>
-      <View style={triangle(1, level ? '#3E9E54' : '#8A5A2B')} />
-      <View style={[styles.pivotInner, { left: half * (1 - inner), top: height - edge - inner * height }, triangle(inner, level ? '#7BD389' : '#C98A4B')]} />
+      <Painted path={path} width={120} height={100} color={level ? LEVEL_GREEN : WOOD} seed={9} />
     </View>
   );
 }
@@ -120,7 +107,9 @@ export default function Balance() {
           <Animated.View style={[styles.swing, { width: boardWidth }, swing]}>
             {frogsOn('left')}
             {frogsOn('right')}
-            <View style={[styles.board, level && styles.boardLevel]} />
+            <View style={styles.board}>
+              <PaintedBox width={boardWidth} height={26} radius={11} color={level ? LEVEL_GREEN : WOOD} seed={4} />
+            </View>
           </Animated.View>
           <Fulcrum level={level} />
         </View>
@@ -142,14 +131,12 @@ const styles = StyleSheet.create({
   stage: { alignItems: 'center', marginTop: Spacing.lg },
   // The board turns about its middle; frogs stand on top of it, so the row is twice their height.
   swing: { height: 220, justifyContent: 'center' },
-  board: { position: 'absolute', left: 0, right: 0, top: 104, height: 18, borderRadius: 9, backgroundColor: '#C98A4B', borderWidth: 3, borderColor: '#8A5A2B' },
-  boardLevel: { backgroundColor: '#7BD389', borderColor: '#3E9E54' },
+  board: { position: 'absolute', left: 0, top: 100 },
   peg: { position: 'absolute', top: 0, height: 104 },
   pegButton: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'flex-end' },
   spot: { width: 30, height: 12, borderRadius: 6, backgroundColor: 'rgba(138,90,43,0.35)', marginBottom: 2 },
   fixed: { opacity: 0.95 },
   pivot: { marginTop: -100 },
-  pivotInner: { position: 'absolute' },
   tray: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.lg, padding: Spacing.md, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.75)', ...cardShadow },
   pick: { padding: 8, borderRadius: 20, borderWidth: 4, borderColor: 'transparent' },
   pickOn: { borderColor: Colors.yellow, backgroundColor: '#FFF6CC' },

@@ -4,11 +4,12 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Bouncy } from '@/components/bouncy';
 import { useCelebration } from '@/components/celebration';
 import { GameScreen } from '@/components/game-screen';
+import { PaintedBox } from '@/components/painted';
 import { Pic } from '@/components/pic';
 import { Shape } from '@/components/shape';
 import { TouchPad } from '@/components/touch-pad';
 import { Txt } from '@/components/txt';
-import { Colors, Spacing, cardShadow, shade } from '@/constants/theme';
+import { Colors, Spacing, shade } from '@/constants/theme';
 import type { SfxName } from '@/content/audio-files';
 import { say, type ShapeName } from '@/content/learning';
 import { pause, playSfx, prepareSfx, speak } from '@/lib/audio';
@@ -178,15 +179,18 @@ export default function Follow() {
                     key={i}
                     label={pad.shape ?? `Pad ${i + 1}`}
                     onTouch={() => tap(i)}
-                    style={[
-                      styles.pad,
-                      { width: padSize, height: padSize, borderRadius: padSize * 0.22 },
-                      mode === 'colors'
-                        ? { backgroundColor: on ? shade(pad.color, 0.45) : pad.color, borderColor: shade(pad.color, -0.25) }
-                        : { backgroundColor: on ? shade(pad.color, 0.7) : Colors.white, borderColor: on ? pad.color : '#E6E1F2' },
-                      on && styles.padOn,
-                    ]}>
-                    {pad.shape ? <Shape shape={pad.shape} color={pad.color} size={padSize * 0.6} /> : <View style={[styles.shine, on && styles.shineOn]} />}
+                    style={[styles.pad, { width: padSize, height: padSize, borderRadius: padSize * 0.22 }, on && styles.padOn]}>
+                    {/* A painted tile in the storybook style; it brightens when it lights up. */}
+                    <View style={StyleSheet.absoluteFill}>
+                      <PaintedBox
+                        width={padSize}
+                        height={padSize}
+                        radius={padSize * 0.22}
+                        color={mode === 'colors' ? (on ? shade(pad.color, 0.45) : pad.color) : on ? shade(pad.color, 0.65) : '#FFF8E8'}
+                        seed={i + 2}
+                      />
+                    </View>
+                    {pad.shape ? <Shape shape={pad.shape} color={pad.color} size={padSize * 0.6} /> : null}
                   </TouchPad>
                 );
               })}
@@ -213,10 +217,8 @@ const styles = StyleSheet.create({
   stepDone: { backgroundColor: Colors.blue },
   area: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md, justifyContent: 'center' },
-  pad: { alignItems: 'center', justifyContent: 'center', borderWidth: 6, ...cardShadow },
-  padOn: { shadowOpacity: 0.35, shadowRadius: 18 },
-  shine: { width: '40%', height: '40%', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' },
-  shineOn: { backgroundColor: 'rgba(255,255,255,0.8)' },
+  pad: { alignItems: 'center', justifyContent: 'center' },
+  padOn: { transform: [{ scale: 1.04 }] },
 });
 
 export { GameError as ErrorBoundary } from '@/components/game-error';
