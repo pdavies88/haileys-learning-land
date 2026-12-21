@@ -1,21 +1,16 @@
 // Builds the app's pictures.
-//   - assets/pics/<name>.png       full-color pictures used across the games, from Microsoft's
-//                                  Fluent Emoji 3D artwork (MIT)
+//   - assets/pics/<name>.png       hand-drawn storybook pictures used across the games, cut out from
+//                                  assets/storybook/<name>.jpg by scripts/apply-storybook-art.mjs
 //   - src/content/coloring-outlines.json  coloring pages as vector outlines, traced from hand-drawn
 //                                  line art in assets/coloring-art/source/
 //   - assets/coloring/<name>.png   small previews of the coloring pages, for the page picker
 //   - src/content/picture-files.ts the static require() map Metro needs to bundle them
-// A picture with no emoji (such as the eraser) is drawn by hand in assets/art/<name>.svg and listed
-// in pictures.json as "art:<name>".
 //
 // Run after editing src/content/pictures.json:  npm run generate:pictures
-// Fluent images come from a sparse clone of github.com/microsoft/fluentui-emoji in .cache/fluent/.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-import { Resvg } from '@resvg/resvg-js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const picsDir = join(root, 'assets', 'pics');
@@ -30,61 +25,12 @@ delete pictures._comment;
 
 const slug = (name) => name.replace(/\s+/g, '-');
 
-function render(svg, size, outputPath) {
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: size }, background: 'rgba(0,0,0,0)' }).render().asPng();
-  writeFileSync(outputPath, png);
-}
-
-// Fluent Emoji: fetch only each emoji's metadata.json, find our pictures by codepoint, then fetch
-// just their 3D images. The whole repository is several gigabytes.
-const fluentDir = join(root, '.cache', 'fluent');
-const git = (...args) => execFileSync('git', ['-C', fluentDir, ...args], { stdio: 'inherit' });
-const sparse = (patterns) => writeFileSync(join(fluentDir, '.git', 'info', 'sparse-checkout'), patterns.join('\n') + '\n');
-const METADATA = ['/LICENSE', '/assets/*/metadata.json'];
-if (!existsSync(fluentDir)) {
-  execFileSync('git', ['clone', '-q', '--depth', '1', '--filter=blob:none', '--no-checkout', 'https://github.com/microsoft/fluentui-emoji.git', fluentDir]);
-  git('sparse-checkout', 'init', '--no-cone');
-  sparse(METADATA);
-  git('checkout', '-q', 'main');
-}
-const codeKey = (code) => code.toLowerCase().split(/[\s_-]+/).filter((part) => part && part !== 'fe0f').join('-');
-const fluentByCode = new Map();
-for (const dir of readdirSync(join(fluentDir, 'assets'))) {
-  const file = join(fluentDir, 'assets', dir, 'metadata.json');
-  if (!existsSync(file)) continue;
-  const meta = JSON.parse(readFileSync(file, 'utf8'));
-  // People emoji keep their default (yellow) skin tone in a Default folder.
-  fluentByCode.set(codeKey(meta.unicode), join('assets', dir, meta.unicodeSkintones ? 'Default' : '', '3D'));
-}
-const isArt = (code) => code.startsWith('art:');
-const fluentFolders = Object.values(pictures).filter((code) => !isArt(code)).map((code) => {
-  const folder = fluentByCode.get(codeKey(code));
-  if (!folder) throw new Error(`Fluent Emoji has no ${code}`);
-  return folder;
-});
-const escape = (path) => path.replace(/[[\]*?!#]/g, '\\$&');
-sparse([...METADATA, ...new Set(fluentFolders.map((folder) => `/${escape(folder)}/*`))]);
-git('checkout', '-q', 'main');
 
 for (const dir of [picsDir, coloringDir]) mkdirSync(dir, { recursive: true });
 
-const written = new Map();
-for (const [name, code] of Object.entries(pictures)) {
-  if (written.has(code)) continue;
-  if (isArt(code)) {
-    render(readFileSync(join(root, 'assets', 'art', `${code.slice(4)}.svg`), 'utf8'), 256, join(picsDir, `${slug(name)}.png`));
-    written.set(code, slug(name));
-    continue;
-  }
-  const folder = join(fluentDir, fluentByCode.get(codeKey(code)));
-  const image = readdirSync(folder).find((file) => file.endsWith('.png'));
-  copyFileSync(join(folder, image), join(picsDir, `${slug(name)}.png`));
-  written.set(code, slug(name));
-}
-for (const old of readdirSync(picsDir)) {
-  if (![...written.values()].some((name) => `${name}.png` === old)) unlinkSync(join(picsDir, old));
-}
-// Generated storybook art in assets/storybook/ replaces the emoji it is named after.
+// Every picture is hand-drawn storybook art (assets/storybook/<name>.jpg), cut out into assets/pics.
+const missing = Object.keys(pictures).filter((name) => !existsSync(join(root, 'assets', 'storybook', `${slug(name)}.jpg`)));
+if (missing.length) throw new Error(`no storybook art for: ${missing.join(', ')}`);
 execFileSync('node', [join(root, 'scripts', 'apply-storybook-art.mjs')], { stdio: 'inherit' });
 // Coloring pages: hand-drawn line art (assets/coloring-art/source/<name>.jpg, generated with
 // scripts/generate_art.py from assets/coloring-art/subjects.json), traced into smooth vector
@@ -104,11 +50,11 @@ for (const old of readdirSync(coloringDir)) {
 
 const lines = [
   '// Generated by scripts/generate-pictures.mjs. Do not edit by hand.',
-  '// Pictures: Fluent Emoji by Microsoft, MIT License. Coloring pages: generated line art (FLUX 3 Image Klein), traced into outlines.',
+  '// Pictures and coloring pages: hand-drawn art generated with FLUX (see third-party/storybook-art-NOTICE.txt).',
   '',
   'export const PICTURE_FILES: Record<string, number> = {',
   ...Object.entries(pictures).map(
-    ([name, code]) => `  '${name}': require('../../assets/pics/${written.get(code)}.png'),`,
+    ([name]) => `  '${name}': require('../../assets/pics/${slug(name)}.png'),`,
   ),
   '};',
   '',
@@ -125,4 +71,4 @@ const lines = [
   '',
 ];
 writeFileSync(join(root, 'src', 'content', 'picture-files.ts'), lines.join('\n'));
-console.log(`wrote ${written.size} pictures and ${COLORING_PAGES.length} coloring pages in ${coloring.categories.length} categories`);
+console.log(`wrote ${Object.keys(pictures).length} pictures and ${COLORING_PAGES.length} coloring pages in ${coloring.categories.length} categories`);

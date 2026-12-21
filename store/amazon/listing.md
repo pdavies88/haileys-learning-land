@@ -70,7 +70,7 @@ Drawings stay on the screen and are never saved or shared, so they don't count a
 
 **Intellectual property.** Amazon may ask for proof that you can use third-party content. Every outside source is openly licensed:
 
-- Pictures: Fluent Emoji by Microsoft, MIT License
+- Pictures: hand-drawn art generated with FLUX 3 Image Klein and FLUX.1 [schnell] by Black Forest Labs
 - Coloring pages: hand-drawn line art generated with FLUX 3 Image Klein by Black Forest Labs (FLUX Kommunity License)
 - Picture books: Book Dash, Creative Commons Attribution 4.0
 - Sound effects: Kenney, CC0

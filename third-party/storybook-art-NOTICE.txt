@@ -10,4 +10,4 @@ Generated on the developer's own Mac with two open image models, through scripts
   drawn on white.
 
 Prompts and subjects are in assets/storybook/README.md, assets/storybook/subjects.json and
-scripts/generate_art.py. Any picture not yet redrawn is Fluent Emoji by Microsoft (MIT License).
+scripts/generate_art.py.

@@ -1,5 +1,5 @@
 {
-  "_comment": "Picture name -> Noto Emoji codepoint(s), joined with underscores as in the Noto file names. Run `npm run generate:pictures` after editing.",
+  "_comment": "Picture names used across the app. Each is drawn from assets/storybook/<name>.jpg (spaces become dashes); the values are the emoji the picture first stood in for and are not used. Run `npm run generate:pictures` after editing.",
   "alligator": "1f40a",
   "ant": "1f41c",
   "apple": "1f34e",
