@@ -56,3 +56,8 @@ example
 
 # Python bytecode from the art scripts
 __pycache__/
+
+# Downloaded app builds
+/builds/
+*.apk
+*.aab
