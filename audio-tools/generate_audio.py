@@ -1,25 +1,21 @@
-"""Generates the letter sounds, the sound effects and the audio map. Nothing is downloaded at runtime.
+"""Generates the sound effects and the audio map. Nothing is downloaded at runtime.
 
-The narrator's spoken lines come from audio-tools/generate_speech_qwen.py (Qwen3-TTS). This script
-only speaks the letter sounds (lines starting with "/"), which are phonemes that need Kokoro.
+Every spoken line is in the narrator's voice, made by audio-tools/generate_speech_qwen.py (Qwen3-TTS).
+This script makes the sound effects, removes speech files for lines that no longer exist, and writes
+src/content/audio-files.ts, which lists every speech and sound file for Metro.
 
-    .tts/venv/bin/python audio-tools/generate_audio.py            # speech and sound effects
-    .tts/venv/bin/python audio-tools/generate_audio.py speech [id ...]
-    .tts/venv/bin/python audio-tools/generate_audio.py sfx [name ...]
+    .tts2/venv-qwen/bin/python audio-tools/generate_audio.py            # sound effects and the audio map
+    .tts2/venv-qwen/bin/python audio-tools/generate_audio.py sfx [name ...]
 
-Speech comes from audio-tools/speech.json (run `node scripts/build-speech-list.mjs` first), spoken
-by the Kokoro open-source voice model (Apache 2.0). Lines starting with "/" are phonemes, used for
-letter sounds. Interface sounds and celebration jingles come from Kenney's sound packs (CC0,
-kenney.nl), downloaded once into .cache/kenney/. Instruments and the gentle "try again" sound are
-synthesized from tones and noise. Output is AAC (.m4a), encoded
-with macOS's built-in afconvert. The script also writes src/content/audio-files.ts.
+Interface sounds and celebration jingles come from Kenney's sound packs (CC0, kenney.nl), downloaded
+once into .cache/kenney/. Instruments and the gentle "try again" sound are synthesized from tones
+and noise. Output is AAC (.m4a), encoded with macOS's built-in afconvert.
 
-Setup: .tts/ holds the Kokoro model and a Python venv with kokoro-onnx, soundfile and scipy.
+Setup: the narrator's venv (.tts2/venv-qwen) already has numpy, scipy and soundfile.
 """
 
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import subprocess
@@ -38,44 +34,7 @@ SPEECH_LIST = ROOT / "audio-tools" / "speech.json"
 OUT_SPEECH = ROOT / "assets" / "audio" / "speech"
 OUT_SFX = ROOT / "assets" / "audio" / "sfx"
 AUDIO_MAP = ROOT / "src" / "content" / "audio-files.ts"
-TTS_DIR = ROOT / ".tts"
-TTS_CACHE = TTS_DIR / "cache"
-
-KOKORO_LINES = set(json.loads((ROOT / "audio-tools" / "kokoro-lines.json").read_text())["lines"])
-
-SR = 24000  # Kokoro's own rate; plenty for speech and simple effects
-# The narrator: Kokoro voice "Heart" (American English), warm and clear, a little slower for kids.
-VOICE = "af_heart"
-VOICE_LANG = "en-us"
-VOICE_SPEED = 0.85
-
-_kokoro = None
-
-
-def speak(text: str) -> np.ndarray:
-    """Speaks one line (or phonemes, if it starts with "/"). Results are cached by voice and text."""
-    global _kokoro
-    key = hashlib.sha1(f"{VOICE}|{VOICE_SPEED}|{text}".encode()).hexdigest()
-    cached = TTS_CACHE / f"{key}.npy"
-    if cached.exists():
-        return np.load(cached)
-    if _kokoro is None:
-        from kokoro_onnx import Kokoro
-
-        _kokoro = Kokoro(str(TTS_DIR / "kokoro-v1.0.onnx"), str(TTS_DIR / "voices-v1.0.bin"))
-    phonemes = text.startswith("/")
-    samples, rate = _kokoro.create(
-        text[1:] if phonemes else text, voice=VOICE, speed=VOICE_SPEED, lang=VOICE_LANG, is_phonemes=phonemes
-    )
-    audio = np.asarray(samples, dtype=np.float64)
-    if rate != SR:
-        audio = signal.resample_poly(audio, SR, rate)
-    loud = np.flatnonzero(np.abs(audio) > 0.01)
-    if len(loud):
-        audio = audio[max(0, loud[0] - int(0.02 * SR)) : loud[-1] + int(0.06 * SR)]
-    TTS_CACHE.mkdir(parents=True, exist_ok=True)
-    np.save(cached, audio)
-    return audio
+SR = 24000  # plenty for simple effects
 
 
 def encode(audio: np.ndarray, out_path: Path, bitrate: int) -> None:
@@ -335,23 +294,13 @@ SFX = {
 
 # ---------------------------------------------------------------------------
 
-def generate_speech(only: list[str]) -> None:
+def remove_old_speech() -> None:
+    """Removes speech files for lines that no longer exist."""
     lines = json.loads(SPEECH_LIST.read_text())
-    print(f"Speech: {len(lines)} lines")
-    for i, (sid, text) in enumerate(lines.items()):
-        # Words are spoken by generate_speech_qwen.py. Kokoro makes the letter sounds (phonemes)
-        # and the few single words listed in kokoro-lines.json.
-        if not (text.startswith("/") or sid in KOKORO_LINES) or (only and sid not in only):
-            continue
-        out = OUT_SPEECH / f"{sid}.m4a"
-        audio = speak(text)
-        encode(audio, out, 40000)
-        if (i + 1) % 100 == 0:
-            print(f"  {i + 1} done")
-    # Remove files for lines that no longer exist.
     for old in OUT_SPEECH.glob("*.m4a"):
         if old.stem not in lines:
             old.unlink()
+            print(f"  removed {old.name}")
 
 
 def generate_sfx(only: list[str]) -> None:
@@ -386,8 +335,7 @@ def write_audio_map() -> None:
 if __name__ == "__main__":
     args = sys.argv[1:]
     target = args[0] if args else "all"
-    if target in ("all", "speech"):
-        generate_speech(args[1:] if target == "speech" else [])
+    remove_old_speech()
     if target in ("all", "sfx"):
         generate_sfx(args[1:] if target == "sfx" else [])
     write_audio_map()

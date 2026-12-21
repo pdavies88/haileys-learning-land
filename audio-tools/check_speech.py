@@ -53,7 +53,7 @@ def main() -> None:
 
     asr = pipeline("automatic-speech-recognition", model="openai/whisper-small.en", device="cpu")
     lines = json.loads(SPEECH_LIST.read_text())
-    ids = [sid for sid, text in lines.items() if not text.startswith("/") and (not sys.argv[1:] or sid in sys.argv[1:])]
+    ids = [sid for sid, text in lines.items() if not sys.argv[1:] or sid in sys.argv[1:]]
     flagged = {}
     for i, sid in enumerate(ids, start=1):
         heard = asr(load(AUDIO / f"{sid}.m4a"))["text"]

@@ -10,8 +10,7 @@ The narrator was designed once with Qwen3-TTS VoiceDesign ("a warm, gentle, chee
 reading to a five-year-old, speaking slowly and clearly with a smile"). That clip,
 audio-tools/narrator-reference.wav, is cloned for every line by the Qwen3-TTS 0.6B Base model
 (Apache 2.0), so all lines share one voice. Lines come from audio-tools/speech.json (run
-`npm run generate:speech-list` first). Letter sounds (lines starting with "/") are phonemes, which
-Qwen can't read; audio-tools/generate_audio.py speaks those with Kokoro.
+`npm run generate:speech-list` first).
 
 Each line is cached by model, reference and text in .cache/qwen-tts/, so a stopped run picks up
 where it left off and an unchanged line is never spoken twice. Output is AAC (.m4a) in
@@ -44,8 +43,6 @@ REFERENCE_TEXT = (
     "When I grow up, I want to fly high, high into the sky, Daisy said."
 )
 MODEL = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
-# A few single words Qwen says unclearly stay with Kokoro (see generate_audio.py).
-KOKORO_LINES = set(json.loads((ROOT / "audio-tools" / "kokoro-lines.json").read_text())["lines"])
 SEED = 42
 
 
@@ -56,7 +53,7 @@ def cache_path(text: str) -> Path:
 
 
 def encode(audio: np.ndarray, sr: int, out_path: Path) -> None:
-    """Trims silence at the ends, evens out the volume and writes AAC, like the Kokoro lines."""
+    """Trims silence at the ends, evens out the volume and writes AAC."""
     audio = np.asarray(audio, dtype=np.float64).reshape(-1)
     peak = float(np.max(np.abs(audio))) or 1.0
     loud = np.flatnonzero(np.abs(audio) > 0.01 * peak)
@@ -83,7 +80,7 @@ def main() -> None:
         seed = SEED + int(args[1])
         args = list(json.loads((ROOT / ".cache" / "speech-check.json").read_text()))
     lines = json.loads(SPEECH_LIST.read_text())
-    todo = [(sid, text) for sid, text in lines.items() if not text.startswith("/") and sid not in KOKORO_LINES and (not args or sid in args)]
+    todo = [(sid, text) for sid, text in lines.items() if not args or sid in args]
     CACHE.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
 
